@@ -1,6 +1,7 @@
 /* Hàm tính thuần, không đụng giao diện */
 const fmt=(n,g=true)=>!isFinite(n)?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:n<1?3:n<10?2:1,useGrouping:g}).replace(/\./g,'\u00a0');
 const num=s=>{s=String(s??'').trim().replace(',','.').replace(/[−–]/,'-');return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?+s:NaN};
+const snpCap=p=>p.rrt&&p.rrt!=='no'?1:p.crcl<30?3:10;
 const milrCap=p=>{if(p.rrt&&p.rrt!=='no')return .2;const c=p.crcl;if(!(c<=50))return .75;for(const [k,v] of [[5,.2],[10,.23],[20,.28],[30,.33],[40,.38]])if(c<=k)return v;return .43};
 /* giới hạn hợp lý của đầu vào: [nhãn, min, max, bắt buộc] */
 const LIM={age:['Tuổi',18,110,1],kg:['Cân nặng',30,250,1],cm:['Chiều cao',120,220,0],sbp:['HA tâm thu',30,280,1],dbp:['HA tâm trương',10,180,1],hr:['Nhịp tim',20,250,1],
@@ -17,7 +18,7 @@ function patient(s){
  const ibw=(p.sex==='f'?45.5:50)+.91*(p.cm-152.4);
  p.ibw=isNaN(ibw)?NaN:Math.max(30,ibw);p.adj=p.ibw+.4*(p.kg-p.ibw);
  p.crcl=(140-p.age)*p.kg*(p.sex==='f'?.85:1)/(72*p.cre/88.4);
- p.rrt=s.rrt||'no';p.preg=s.preg==='yes'&&p.sex==='f';p.bf=s.preg==='bf'&&p.sex==='f';p.ecmo=!!s.ecmo;
+ p.rrt=s.rrt||'no';p.preg=s.preg==='yes'&&p.sex==='f';p.bf=s.preg==='bf'&&p.sex==='f';p.htn=s.htn||'none';p.pde5=!!s.pde5;p.icp=!!s.icp;p.ecmo=!!s.ecmo;
  p.ok=!Object.keys(p.err).length;return p}
 const WN={abw:'cân nặng thực',ibw:'cân nặng lý tưởng',adj:'cân nặng hiệu chỉnh'};
 function weightFor(d,p){
@@ -30,7 +31,7 @@ function mixFor(d,p,o){
  if(d.neat)m.amt=amp[0]/amp[1]*m.vol;
  m.ampN=m.amt/amp[0];m.draw=m.ampN*amp[1];m.add=Math.round((m.vol-m.draw)*100)/100;m.a=amp;
  m.bad=!(m.amt>0&&m.vol>0&&m.vol<=60)||m.add<0;
- m.conc=m.amt/m.vol*(d.mass==='mcg'?1000:1);           // theo đơn vị khối lượng của liều
+ m.conc=m.amt/m.vol*(d.mass==='mcg'?1000:d.mass==='g'?.001:1);           // theo đơn vị khối lượng của liều
  return m}
 const r1=x=>Math.round((x+1e-9)*10)/10;                      // làm tròn 0,1 mL/h
 const hourly=d=>d.unit.includes('phút')?60:1;
@@ -60,7 +61,7 @@ function insAdjust(dk,g,g0,cur,kg){
 function checks(d,p,dose,m,rate){
  const stop=[],warn=[],id=d.id,cap=Math.min(d.max,d.cap?d.cap(p):d.max);
  if(!(dose>0))stop.push(d.ins?'Insulin đang ngừng. Đo lại đường huyết sau 15 phút.':'Nhập liều lớn hơn 0.');
- if(dose>cap*1.0001)stop.push(`Vượt trần ${fmt(cap)} ${d.unit}${cap<d.max?(p.rrt!=='no'&&id==='milr'?' vì đang lọc máu':' theo chức năng thận'):''}.`);
+ if(dose>cap*1.0001)stop.push(`Vượt trần ${fmt(cap)} ${d.unit}${cap<d.max?(p.rrt!=='no'&&['milr','snp'].includes(id)?' vì đang lọc máu':' theo chức năng thận'):''}.`);
  else if(dose>d.warn*1.0001)warn.push(`Liều trên ${fmt(d.warn)} ${d.unit}: cần bác sĩ hồi sức xem lại.`);
  else if(dose<d.lo*.999&&dose>0)warn.push(`Liều dưới dải thường dùng (${fmt(d.lo)}–${fmt(d.hi)}).`);
  if(m.bad)stop.push('Công thức pha không hợp lệ: thuốc nhiều hơn thể tích bơm.');
@@ -82,8 +83,22 @@ function checks(d,p,dose,m,rate){
  if(id==='morp'&&p.crcl<30)warn.push('ClCr < 30: morphin tích lũy M6G (có nhãn chống chỉ định khi < 20). Ưu tiên fentanyl.');
  if(id==='morp'&&p.map<65)warn.push('MAP < 65: morphin gây giãn mạch. Ưu tiên fentanyl.');
  if(id==='mida'&&p.crcl<30)warn.push('ClCr < 30: chất chuyển hóa tích lũy, chậm tỉnh.');
+ if(p.lvot&&id==='nica')stop.push('Hẹp van động mạch chủ nặng: nhãn chống chỉ định nicardipin, vì giảm hậu gánh làm xấu thêm cân bằng oxy cơ tim.');
+ if(p.pde5&&['ntg','snp'].includes(id))stop.push('Đang dùng thuốc cường dương nhóm ức chế PDE5 (sildenafil, tadalafil, vardenafil): nhãn chống chỉ định, nguy cơ tụt huyết áp nặng.');
+ if(p.icp&&id==='ntg')stop.push('Tăng áp lực nội sọ: nhãn chống chỉ định nitroglycerin tĩnh mạch.');
+ if(p.block&&['esmo','dilt'].includes(id))stop.push('Nhịp chậm xoang nặng, block nhĩ thất trên độ một hoặc hội chứng nút xoang bệnh: nhãn chống chỉ định thuốc này.');
+ if(p.shock==='tim'&&id==='dilt')stop.push('Sốc tim hoặc tụt huyết áp nặng: nhãn chống chỉ định diltiazem.');
+ if(p.shock==='tim'&&id==='esmo')stop.push('Suy tim mất bù, sốc tim: nhãn chống chỉ định esmolol.');
+ if(id==='snp'&&dose>2)warn.push('Trên 2 mcg/kg/phút: cyanid sinh ra nhanh hơn khả năng khử độc của cơ thể. Giữ mức này càng ngắn càng tốt.');
+ if(id==='mgso'&&(p.crcl<30||p.rrt!=='no')&&dose>1)stop.push('Suy thận nặng hoặc đang lọc máu: nhãn giới hạn duy trì 1 g/h và tổng 20 g trong 48 giờ.');
+ if(id==='mgso'&&p.htn!=='tsg')warn.push('Magie sulfat ở đây là liều dự phòng và cắt cơn giật của tiền sản giật, sản giật. Nếu dùng cho chỉ định khác thì liều này không áp dụng.');
+ if(p.lvot&&id==='ura')warn.push('Hẹp van động mạch chủ hoặc van hai lá: nhãn urapidil xếp vào nhóm phải thận trọng đặc biệt.');
+ if(p.liver&&id==='ura')warn.push('Suy gan: nhãn urapidil xếp vào nhóm phải thận trọng đặc biệt.');
+ if(p.liver&&id==='snp')warn.push('Suy gan: dễ ngộ độc cyanid hơn. Giữ liều thấp nhất và thời gian ngắn nhất.');
+ if(p.rrt==='hd'&&id==='esmo')warn.push('Đang chạy thận nhân tạo: nhãn cảnh báo thuốc chẹn bêta tĩnh mạch có thể gây tăng kali máu nguy hiểm tính mạng. Theo dõi điện giải.');
+ if(d.g==='ha'&&isFinite(p.map)&&p.map<70)warn.push(`MAP hiện tại ${fmt(p.map)}: xem lại chỉ định hạ áp trước khi truyền.`);
  if(p.liver&&['fent','morp','mida','prop','dexm','keta'].includes(id))warn.push('Suy gan nặng: thải chậm, dùng liều thấp và chỉnh thưa hơn.');
- if(isNaN(p.crcl)&&['morp','mida','milr'].includes(id)&&p.rrt==='no')warn.push('Chưa có creatinin: chưa chỉnh được theo chức năng thận.');
+ if(isNaN(p.crcl)&&['morp','mida','milr','snp'].includes(id)&&p.rrt==='no')warn.push('Chưa có creatinin: chưa chỉnh được theo chức năng thận.');
  if(p.rrt!=='no'&&RRTD[(d.mk||id)]&&RRTD[(d.mk||id)][0]!=='ok')warn.push(`Đang lọc máu: ${RRTD[(d.mk||id)][0]==='avoid'?'nên chọn thuốc khác':'cần chỉnh cách dùng'}, xem mục Tình huống đặc biệt ở tab Cách pha.`);
  if(p.preg&&PREG[(d.mk||id)]&&PREG[(d.mk||id)][0]==='care')warn.push('Đang có thai: thuốc này chỉ dùng khi lợi ích vượt nguy cơ, xem mục Tình huống đặc biệt ở tab Cách pha.');
  if(p.bf&&LACT[(d.mk||id)]&&LACT[(d.mk||id)][0]!=='ok')warn.push('Đang cho con bú: xem mục Tình huống đặc biệt ở tab Cách pha.');
@@ -125,6 +140,13 @@ function suggest(p){
   else if(light&&!p.block&&p.hr>=60&&p.rass<=1)r.dexm='Đích an thần nhẹ, huyết động ổn: ít sảng hơn benzodiazepin.';
   else if(!p.egg)r.prop='Huyết động ổn: chỉnh nhanh, tỉnh nhanh.';
   else r.mida='Dị ứng trứng hoặc đậu nành: thay propofol.'}
+ if(p.htn&&p.htn!=='none'){
+  if(p.htn==='aorta'){r.esmo='Bóc tách động mạch chủ: khống chế tần số tim bằng thuốc chẹn trước, rồi mới giãn mạch.';r.nica='Đã khống chế được tần số tim thì thêm thuốc giãn mạch để hạ huyết áp.'}
+  else if(p.htn==='acs')r.ntg='Hội chứng vành cấp hoặc phù phổi cấp: nitroglycerin vừa giảm tiền gánh vừa hạ huyết áp.';
+  else if(p.htn==='stroke')r.nica='Đột quỵ: nicardipin dễ chỉnh và không làm tăng áp lực nội sọ như nitroglycerin.';
+  else if(p.htn==='tsg')r.nica='Tiền sản giật: nicardipin là thuốc truyền quen dùng. Magie sulfat dự phòng co giật là việc riêng, thuốc hạ áp không thay được.';
+  else r.nica=`Cơn tăng huyết áp (HATT ${fmt(p.sbp)}): nicardipin dễ chỉnh, ít gây nhịp nhanh phản xạ hơn nitroprussiat.`}
+ if(p.htn==='tsg')r.mgso='Tiền sản giật: magie sulfat dự phòng co giật, chạy song song với thuốc hạ áp chứ không thay thế.';
  if(p.dm!=='none'&&p.dm)r.inDK=p.dm==='hhs'?'HHS: insulin liều thấp sau khi bù dịch.':'DKA: insulin truyền liên tục sau khi bù dịch và biết kali.';
  else if(p.glu>=10)r.insu=`Đường huyết ${fmt(p.glu)} (≥ 10 mmol/L). Nên xác nhận bằng hai lần đo.`;
  return r}

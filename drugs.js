@@ -124,6 +124,80 @@ const DRUGS = [
  stop:'DKA hết khi ceton < 0,6 mmol/L và pH ≥ 7,3 hoặc HCO₃ ≥ 18. Tiêm insulin nền dưới da 1–2 giờ trước khi ngừng bơm.',
  mon:['Đường huyết mỗi giờ','Kali: giữ 4–5 mmol/L, bù cùng dịch truyền','Tri giác: đau đầu, lơ mơ (phù não)','Dịch vào ra, nước tiểu'],
  labs:['glu','ele','abg','ket','cre','osm'],tl:[[240,'Ceton, khí máu, khoảng trống anion, sau đó mỗi 4 giờ.']]},
+
+/* ===== HẠ ÁP. Nguồn: nhãn FDA của từng thuốc (DailyMed), xem mục Nguồn. ===== */
+/* ===== SẢN KHOA. Nguồn: nhãn FDA magnesium sulfate in 5% dextrose. ===== */
+{id:'mgso',pts:[1,1.5,2],g:'sk',name:'Magie sulfat',cls:'tea',unit:'g/h',mass:'g',lo:1,hi:2,warn:2,max:2,step:.5,
+ amps:[[1500,10],[5000,10],[2500,5]],mix:()=>[7500,50],solv:['Glucose 5%','NaCl 0,9%'],
+ mixNote:'Pha 7,5 g trong 50 mL thành 0,15 g/mL, 1 g/h chạy 6,7 mL/h, một bơm đủ 7 giờ rưỡi. Với ống 15% (1,5 g/10 mL) hay gặp ở Việt Nam thì 5 ống vừa đủ 50 mL, không cần pha thêm; đổi hàm lượng ống ở ngay dưới. Nhãn bắt buộc truyền bằng bơm. Không truyền chung dây với thuốc không tương hợp, nhãn nêu đích danh salicylat và carbonat kiềm. Đây là liều dự phòng và điều trị co giật trong tiền sản giật và sản giật, không phải liều bù magie thường quy.',
+ start:p=>p.crcl<30||p.rrt!=='no'?[1,'Suy thận nặng hoặc nước tiểu dưới 0,5 mL/kg/h: nhãn cho nạp 4 g rồi duy trì 1 g/h.']:[1,'Sau liều nạp: duy trì 1 g/h, nhãn cho 1–2 g/h.'],
+ titr:'Chỉnh theo nồng độ magie máu và tình trạng lâm sàng, không chỉnh theo huyết áp. Nhãn: duy trì 1–2 g/h, tổng không quá 30–40 g trong 24 giờ. Suy thận nặng hoặc nước tiểu dưới 0,5 mL/kg/h: duy trì 1 g/h và không quá 20 g trong 48 giờ.',stepT:.5,
+ stop:'Thường duy trì 24 giờ sau sinh hoặc sau cơn giật cuối. Nhãn không khuyên dùng quá 5 đến 7 ngày.',
+ mon:['Phản xạ gân xương bánh chè: mất phản xạ là dấu ngộ độc, phải ngừng ngay','Nhịp thở: ức chế hô hấp','Nước tiểu: dưới 0,5 mL/kg/h thì phải giảm liều theo nhãn','Huyết áp: tụt áp là một dấu ngộ độc','Tri giác, cơn giật'],
+ labs:['ele','cre','ecg'],
+ tl:[[0,'Liều nạp theo nhãn: 4 đến 6 g truyền trong 15 phút. Suy thận nặng hoặc thiểu niệu: nạp 4 g.'],
+  [60,'Khám phản xạ gân xương, nhịp thở, nước tiểu. Từ đây khám lại mỗi giờ.'],
+  [240,'Magie máu và creatinin. Nhãn dặn chỉnh liều theo nồng độ magie và tình trạng lâm sàng.'],
+  [1440,'Tổng liều 24 giờ không quá 30–40 g (20 g trong 48 giờ nếu suy thận nặng). Xem lại chỉ định duy trì.']]},
+
+{id:'nica',pts:[2.5,5,7.5,10,12.5,15],g:'ha',name:'Nicardipin',cls:'grn',unit:'mg/h',mass:'mg',lo:2.5,hi:15,warn:12.5,max:15,step:.5,
+ amps:[[10,10],[25,10],[5,5]],mix:()=>[50,50],solv:['NaCl 0,9%','Glucose 5%'],
+ mixNote:'Ống Loxen 10 mg/10 mL đã là 1 mg/mL: 5 ống đủ 50 mL, không cần pha thêm. Ống đậm đặc 25 mg/10 mL (2,5 mg/mL) thì nhãn bắt buộc pha loãng trước khi dùng. Truyền qua catheter trung tâm hoặc tĩnh mạch lớn; nếu truyền ngoại vi thì đổi vị trí mỗi 12 giờ vì thuốc gây viêm tĩnh mạch.',
+ start:()=>[5,'Người chưa dùng nicardipin: khởi đầu 5 mg/h.'],
+ titr:'Tăng 2,5 mg/h đến tối đa 15 mg/h. Cần hạ từ từ thì tăng mỗi 15 phút; cần hạ nhanh thì mỗi 5 phút.',stepT:2.5,
+ stop:'Huyết áp đã đạt thì giảm dần. Nếu tụt áp hoặc nhịp nhanh: ngừng truyền; ổn rồi chạy lại ở mức thấp 3–5 mg/h.',
+ mon:['Huyết áp: tốt nhất đo xâm lấn, chưa có thì mỗi 5 phút','Mạch: nhịp nhanh phản xạ','Vị trí truyền ngoại vi: viêm tĩnh mạch, đổi chỗ mỗi 12 giờ','Tri giác, nhất là người đột quỵ'],
+ labs:['ecg','ele','cre'],tl:[[720,'Truyền ngoại vi: đổi vị trí truyền (nhãn yêu cầu mỗi 12 giờ).']]},
+
+{id:'ntg',pts:[5,10,20,50,100,200],g:'ha',name:'Nitroglycerin',cls:'grn',unit:'mcg/phút',mass:'mcg',lo:5,hi:200,warn:200,max:400,step:5,
+ amps:[[10,10],[5,5],[50,10]],mix:()=>[10,50],solv:['Glucose 5%','NaCl 0,9%'],
+ mixNote:'Nitroglycerin bám vào dây truyền PVC nên lượng thuốc thật sự vào người thấp hơn tốc độ cài. Dùng dây không hấp phụ (PE, PTFE) và theo đúng liều ở đây; nếu buộc phải dùng dây PVC thì liều cần cao hơn, chỉnh theo đáp ứng chứ đừng theo con số. Khi đổi nồng độ dung dịch: tháo dây khỏi người bệnh và tráng bằng dung dịch mới rồi mới nối lại, nếu không có thể vài giờ sau thuốc mới ra đúng tốc độ.',
+ start:()=>[5,'Với dây không hấp phụ: khởi đầu 5 mcg/phút.'],
+ titr:'Tăng 5 mcg/phút mỗi 3–5 phút. Đến 20 mcg/phút mà chưa đáp ứng thì tăng bậc 10 rồi 20 mcg/phút. Khi đã có đáp ứng thì tăng ít hơn và thưa hơn.',stepT:5,
+ stop:'Giảm dần rồi ngừng. Dùng liên tục trên 24 giờ dễ bị nhờn thuốc; ngừng đột ngột có thể làm đau ngực trở lại.',
+ mon:['Huyết áp và mạch liên tục','Đau ngực: đỡ hay nặng thêm','Đau đầu, đỏ bừng mặt','Áp lực mao mạch phổi bít nếu có catheter động mạch phổi'],
+ labs:['ecg','trop','abg'],tl:[[1440,'Dùng liên tục 24 giờ: xét nghỉ thuốc một khoảng để tránh nhờn thuốc.']]},
+
+{id:'snp',pts:[.3,.5,1,2,3,5],g:'ha',name:'Natri nitroprussiat',cls:'grn',unit:'mcg/kg/phút',mass:'mcg',lo:.3,hi:3,warn:2,max:10,step:.1,wt:'abw',cap:snpCap,
+ amps:[[50,2],[50,5]],mix:()=>[50,50],solv:['Glucose 5%'],
+ mixNote:'Chỉ pha với glucose 5%. Không trộn bất kỳ thuốc nào khác vào cùng dung dịch. Bọc bơm tiêm và dây truyền bằng giấy bạc hoặc vỏ chắn sáng. Dung dịch từ không màu đến nâu đỏ là dùng được; nếu chuyển xanh lam, xanh lục hay đỏ tươi thì bỏ. Nhãn yêu cầu dùng bơm thể tích vì thay đổi nhỏ về tốc độ cũng gây dao động huyết áp lớn.',
+ start:()=>[.3,'Khởi đầu 0,3 mcg/kg/phút, theo nhãn.'],
+ titr:'Đánh giá huyết áp ít nhất 5 phút rồi mới tăng hoặc giảm. Tăng đến khi đạt đích, hoặc đến khi không hạ thêm được mà không ảnh hưởng tưới máu tạng, hoặc đến trần 10 mcg/kg/phút, cái nào đến trước.',stepT:.1,
+ stop:'Giảm dần và chuyển sang thuốc uống hoặc thuốc truyền khác sớm. Dùng càng ngắn càng tốt.',
+ mon:['Huyết áp liên tục, bắt buộc theo nhãn','Dấu ngộ độc cyanid: phải tăng liều dần mới giữ được huyết áp (dấu sớm nhất), toan chuyển hóa, lẫn lộn','Suy gan: dễ ngộ độc cyanid hơn','Nước tiểu và chức năng thận'],
+ labs:['abg','lac','cre','lft'],
+ tl:[[60,'Trên 2 mcg/kg/phút thì cyanid sinh ra nhanh hơn khả năng khử độc của cơ thể. Ở trần 10 mcg/kg/phút, khả năng đó cạn trong chưa đầy 1 giờ: giữ mức trần ngắn nhất có thể.'],
+  [240,'Kiểm tra lại khí máu và lactat. Toan chuyển hóa có thể xuất hiện muộn hơn 1 giờ so với lúc cyanid đã tích lũy đến mức độc.']]},
+
+{id:'ura',pts:[9,15,20,25,30],g:'ha',name:'Urapidil',cls:'grn',unit:'mg/h',mass:'mg',lo:9,hi:30,warn:30,max:120,step:1,
+ amps:[[50,10],[25,5]],mix:()=>[100,50],solv:['NaCl 0,9%','Glucose 5%','Glucose 10%'],
+ mixNote:'Nhãn Đức hướng dẫn đúng cách này cho bơm tiêm điện: rút 20 mL dung dịch tiêm, tức 100 mg urapidil, rồi pha đủ 50 mL bằng dung dịch tương hợp, thành 2 mg/mL. Nồng độ tối đa còn tương hợp là 4 mg urapidil mỗi mL. Truyền nhỏ giọt thì nhãn dùng 250 mg (5 ống 50 mg) trong 500 mL.',
+ start:()=>[9,'Liều duy trì trung bình theo nhãn: 9 mg/h.'],
+ titr:'Chỉnh theo huyết áp. Nhãn nêu tốc độ khởi đầu hướng dẫn 2 mg/phút (tức 120 mg/h) rồi giảm nhanh, và liều duy trì trung bình 9 mg/h. Nhãn không cho trần duy trì cụ thể, nên trên 30 mg/h là đã vượt ngoài con số nhãn nêu.',stepT:3,
+ stop:'Giảm dần và chuyển sang thuốc hạ áp uống khi huyết áp đã ổn.',
+ mon:['Huyết áp liên tục trong lúc tiêm và truyền','Nhịp tim: urapidil ít gây nhịp nhanh phản xạ, nhưng hạ áp quá nhanh có thể gây nhịp chậm','Tri giác, chóng mặt, buồn nôn'],
+ labs:['ecg','cre','lft'],
+ tl:[[0,'Trước khi truyền, nhãn hướng dẫn tiêm tĩnh mạch chậm 10–50 mg urapidil dưới theo dõi huyết áp liên tục; hạ áp thấy được trong vòng 5 phút. Sơ đồ của nhãn: tiêm 25 mg, sau 2 phút chưa đáp ứng thì tiêm chậm 50 mg, sau 2 phút vẫn chưa đáp ứng thì chuyển sang truyền duy trì.']]},
+
+{id:'esmo',pts:[50,100,150,200,300],g:'ha',name:'Esmolol',cls:'grn',unit:'mcg/kg/phút',mass:'mcg',lo:50,hi:200,warn:200,max:300,step:25,wt:'abw',
+ amps:[[100,10]],mix:()=>[500,50],solv:['NaCl 0,9%','Glucose 5%'],
+ mixNote:'Ống 100 mg/10 mL đã là 10 mg/mL: 5 ống đủ 50 mL, không cần pha thêm. Ở liều cao esmolol cần thể tích rất lớn: 60 kg chạy 300 mcg/kg/phút hết hơn 100 mL mỗi giờ, nên thường phải truyền bằng bơm thể tích với túi 10 mg/mL chứ không phải bơm tiêm 50 mL.',
+ start:()=>[50,'Sau liều nạp: 50 mcg/kg/phút.'],
+ titr:'Chỉnh theo tần số thất hoặc huyết áp, mỗi lần cách nhau ít nhất 4 phút. Tăng từng bậc 50 mcg/kg/phút. Trần 200 mcg/kg/phút khi khống chế nhịp, 300 mcg/kg/phút khi hạ áp quanh mổ.',stepT:50,
+ stop:'Thuốc hết tác dụng rất nhanh sau khi ngừng. Chuyển sang thuốc chẹn bêta khác thì giảm esmolol dần trong lúc thuốc mới bắt đầu có tác dụng.',
+ mon:['Tần số tim và huyết áp liên tục','Dấu suy tim nặng lên','Co thắt phế quản ở người hen hoặc COPD','Vị trí truyền: thuốc gây kích ứng tĩnh mạch'],
+ labs:['ecg','ele'],
+ tl:[[0,'Liều nạp theo nhãn: 500 mcg/kg tiêm trong 1 phút (hạ áp từ từ), hoặc 1 mg/kg trong 30 giây khi cần khống chế ngay.'],[4,'Sau 4 phút: đánh giá lại và chỉnh bậc tiếp theo.']]},
+
+{id:'dilt',pts:[5,7.5,10,12.5,15],g:'ha',name:'Diltiazem',cls:'grn',unit:'mg/h',mass:'mg',lo:5,hi:15,warn:15,max:15,step:2.5,
+ amps:[[50,5],[25,5],[100,10]],mix:()=>[100,50],solv:['NaCl 0,9%','Glucose 5%'],
+ mixNote:'Không trộn diltiazem với bất kỳ thuốc nào khác trong cùng chai hay cùng dây. Nhãn liệt kê hàng loạt thuốc không tương hợp, trong đó có furosemid, phenytoin, insulin thường, natri bicarbonat, hydrocortison và methylprednisolon. Nên dành riêng một đường truyền.',
+ start:()=>[5,'Ngay sau liều nạp tiêm tĩnh mạch: truyền 5 mg/h.'],
+ titr:'Tăng từng bậc 5 mg/h, tối đa 15 mg/h, theo tần số thất.',stepT:5,
+ stop:'Nhãn chưa nghiên cứu truyền quá 24 giờ. Thường nên chuyển sang thuốc khác trong vòng 24 giờ.',
+ mon:['ECG liên tục và đo huyết áp thường xuyên','Tần số thất','Dấu suy tim nặng lên','Có sẵn máy sốc điện và dụng cụ cấp cứu'],
+ labs:['ecg','ele','lft'],
+ tl:[[0,'Liều nạp theo nhãn: 0,25 mg/kg (khoảng 20 mg) tiêm trong 2 phút.'],[15,'Chưa đáp ứng: liều nạp thứ hai 0,35 mg/kg (khoảng 25 mg) tiêm trong 2 phút.'],[1440,'Đã truyền 24 giờ: chuyển sang thuốc khác, nhãn không có dữ liệu quá mốc này.']]}
 ];
 
 const LABS = {
@@ -156,6 +230,16 @@ const MARKS = {
  at:[[0,'Chấm RASS nền, ghi RASS đích. Kiểm tra máy thở, báo động, bóng bóp.'],[15,'RASS, MAP, nhịp tim, SpO₂.'],[30,'RASS; chỉnh liều.'],
   [60,'RASS mỗi giờ cho đến khi đạt đích.'],[240,'RASS mỗi 4 giờ khi đã ổn.'],
   [1440,'Ngắt an thần hằng ngày, thử tự thở nếu đủ điều kiện, CAM-ICU. Thay bơm đã pha.']],
+ sk:[[0,'Ghi huyết áp, nhịp thở, phản xạ gân xương bánh chè, nước tiểu, tri giác và tim thai trước khi truyền. Chuẩn bị calci tĩnh mạch và dụng cụ hỗ trợ hô hấp tại giường.'],
+  [15,'Hết liều nạp: khám lại phản xạ gân xương và nhịp thở.'],
+  [60,'Phản xạ gân xương, nhịp thở, nước tiểu, huyết áp. Từ đây khám lại mỗi giờ.'],
+  [240,'Magie máu, creatinin, điện giải.'],
+  [1440,'Tổng liều 24 giờ. Xem lại chỉ định duy trì, thường dừng 24 giờ sau sinh hoặc sau cơn giật cuối.']],
+ ha:[[0,'Ghi huyết áp hai tay, mạch, tri giác, dấu tổn thương cơ quan đích (đau ngực, khó thở, nhìn mờ, yếu liệt, nước tiểu). Gắn ECG và SpO₂ liên tục; đặt huyết áp động mạch xâm lấn sớm, chưa có thì đo mỗi 2–5 phút.'],
+  [5,'Huyết áp đã xuống chưa? Chỉnh liều lần đầu. Hạ quá nhanh nguy hiểm hơn hạ chậm.'],
+  [15,'Huyết áp, mạch, tri giác. Đo huyết áp mỗi 5 phút cho đến khi liều ổn định.'],
+  [60,'So mức hạ trong giờ đầu với huyết áp ban đầu. Nước tiểu, tri giác, đau ngực.'],
+  [240,'Bắt đầu kế hoạch chuyển sang thuốc hạ áp uống.'],[1440,'Creatinin, điện giải, ECG. Thay bơm đã pha.']],
  dh:[[0,'Đường huyết, kali trước khi truyền. Tráng dây bằng dung dịch insulin. Kiểm tra nguồn glucose hoặc nuôi dưỡng.'],[60,'Đường huyết lần 1, sau đó mỗi giờ.'],
   [120,'Kali lần 2, sau đó mỗi 4 giờ.'],[240,'Đường huyết ổn 3–4 lần liên tiếp thì đo mỗi 2 giờ.'],[1440,'Thay bơm đã pha. Xét chuyển insulin tiêm dưới da.']],
 };
@@ -170,6 +254,11 @@ const RESCUE = [
  [['dexm','remi'],'Nhịp chậm','Giảm hoặc ngừng thuốc. Atropin 1 mg tĩnh mạch nếu có triệu chứng, lặp lại mỗi 3–5 phút, tối đa 3 mg.'],
  [['prop'],'Nghi PRIS','Toan chuyển hóa, CK tăng, kali tăng, nhịp chậm, nước tiểu sẫm: ngừng propofol ngay, đổi thuốc, gửi CK, lactat, triglycerid.'],
  [['keta'],'Ảo giác, kích động','Giảm hoặc ngừng ketamin, để phòng yên tĩnh. Còn kích động: midazolam liều nhỏ, theo dõi hô hấp.'],
+ [['mgso'],'Nghi ngộ độc magie','Theo nhãn: tụt huyết áp, khó thở và mất phản xạ gân xương bánh chè. Magie máu trên 4 mEq/L thì phản xạ gân giảm; gần 10 mEq/L thì mất phản xạ và có thể liệt hô hấp. Còn có đỏ bừng, vã mồ hôi, yếu cơ, hạ thân nhiệt, trụy mạch, PR và QRS kéo dài. Ngừng truyền ngay, hỗ trợ hô hấp, gửi magie máu, hội chẩn sản khoa và hồi sức. Người suy thận và người có bệnh thần kinh cơ như nhược cơ dễ ngộ độc hơn.'],
+ [['nica','ntg','snp','esmo','dilt','ura'],'Tụt huyết áp do hạ quá nhanh','Ngừng bơm hạ áp. Nằm đầu thấp, truyền dịch tinh thể. Chưa lên thì dùng vận mạch. Khi ổn, chạy lại ở nửa tốc độ cũ và chỉnh thưa hơn.'],
+ [['snp'],'Nghi ngộ độc cyanid','Dấu sớm nhất: phải tăng liều dần mới giữ được huyết áp. Kèm toan chuyển hóa, lẫn lộn, thở nhanh. Ngừng nitroprussiat ngay, đổi thuốc hạ áp khác, gửi khí máu và lactat, hội chẩn điều trị giải độc cyanid. Nhớ rằng toan chuyển hóa có thể xuất hiện muộn hơn 1 giờ so với lúc cyanid đã lên mức độc.'],
+ [['esmo','dilt'],'Nhịp chậm, block nhĩ thất','Ngừng thuốc. Atropin 1 mg tĩnh mạch, lặp lại mỗi 3–5 phút, tối đa 3 mg. Không lên thì tạo nhịp. Nghi quá liều thuốc chẹn canxi: hội chẩn độc chất.'],
+ [['ntg'],'Đau đầu dữ dội','Hay gặp và thường giảm dần. Không chịu được thì giảm liều, dùng paracetamol. Đau đầu kèm tụt huyết áp: giảm liều ngay.'],
  [['insu','inDK'],'Hạ đường huyết < 4 mmol/L','Ngừng bơm. Glucose 30% 50 mL (15 g) tĩnh mạch. Đo lại mỗi 15 phút đến khi ≥ 5 mmol/L. Chạy lại bằng nửa tốc độ cũ khi đã an toàn. DKA: không ngừng insulin lâu, tăng glucose truyền.'],
 ];
 const CHECKLIST = ['Đúng người bệnh, đúng thuốc, đúng đường truyền','Hàm lượng ống thuốc khớp với công thức pha','Hai người tính độc lập, ra cùng nồng độ và tốc độ','Nhãn bơm: thuốc, nồng độ, giờ pha, người pha','Đơn vị trên máy bơm là mL/h, đúng cỡ và hãng bơm tiêm','Đã đuổi khí, mở khóa, báo động tắc và hết thuốc đang bật','Có sẵn bơm dự phòng và thuốc xử trí biến cố'];
@@ -239,3 +328,30 @@ const LACT={
  mida:['care','Nhãn hướng dẫn theo dõi trẻ ngủ nhiều, bú kém, chậm lên cân. Người mẹ có thể vắt và bỏ sữa ít nhất 4 đến 8 giờ sau khi dùng midazolam để an thần hoặc gây mê, cho bớt thuốc sang trẻ.'],
  dexm:['care','Dexmedetomidin có trong sữa mẹ sau khi truyền tĩnh mạch. Chưa có thông tin về ảnh hưởng lên trẻ bú hay lên tạo sữa; dặn theo dõi trẻ quấy. Nhãn Anh ghi nồng độ trong sữa xuống dưới ngưỡng phát hiện trong vòng 24 giờ sau khi ngừng thuốc.'],
  insu:['ok','Không có hạn chế: điều trị insulin cho mẹ đang cho con bú không gây nguy cơ cho trẻ. Nhưng liều insulin của mẹ có thể phải chỉnh lại trong thời gian cho bú.']};
+
+/* ===== Tình huống đặc biệt của nhóm hạ áp. Nguồn: mục 4, 5, 8.1, 8.2 nhãn FDA. ===== */
+const HAPREG={
+ nica:['care','Nhãn xếp nhóm C. Chưa có nghiên cứu đầy đủ ở phụ nữ có thai, chỉ có dữ liệu hạn chế ở người tiền sản giật và dọa sinh non. Nghiên cứu sinh sản trên chuột và thỏ thấy hại cho thai. Chỉ dùng khi lợi ích vượt nguy cơ.'],
+ ntg:['care','Chưa có nghiên cứu quái thai với dạng tiêm. Dạng mỡ bôi ngoài da trên chuột và thỏ không thấy độc cho mẹ hay thai. Không có nghiên cứu đầy đủ ở phụ nữ có thai, chỉ dùng khi thật cần.'],
+ snp:['avoid','Theo dữ liệu động vật và cơ chế tác dụng, nitroprussiat có thể làm thai phơi nhiễm cyanid. Báo cáo sau lưu hành chưa đủ để kết luận về nguy cơ. Nên chọn thuốc hạ áp khác.'],
+ esmo:['care','Gây tăng tiêu thai ở thỏ với độc tính mẹ tối thiểu, ở liều gấp khoảng 8 lần liều duy trì tối đa ở người (300 mcg/kg/phút). Không có nghiên cứu đầy đủ ở phụ nữ có thai.'],
+ mgso:['ok','Đây chính là thuốc của thai kỳ: nhãn chỉ định để dự phòng sản giật ở người tiền sản giật và để cắt cơn cũng như ngừa cơn giật tái phát ở người sản giật. Không khuyên dùng quá 5 đến 7 ngày.'],
+ ura:['avoid','Chưa có hoặc chỉ có rất ít kinh nghiệm dùng urapidil ở phụ nữ có thai. Nghiên cứu trên động vật cho thấy độc tính sinh sản, và urapidil qua được rau thai. Nhãn ghi không được dùng trong thai kỳ trừ khi tình trạng lâm sàng của người mẹ bắt buộc. Nhãn cũng không khuyến cáo dùng cho phụ nữ còn khả năng sinh con mà không tránh thai.'],
+ dilt:['care','Dữ liệu công bố qua nhiều thập niên không thấy diltiazem làm tăng dị tật lớn, sẩy thai hay hậu quả xấu cho mẹ và thai. Nghiên cứu động vật ở liều uống gấp 5 đến 10 lần liều người thấy giảm sống sót phôi thai và bất thường xương.']};
+const HALACT={
+ nica:['avoid','Nhãn nói thẳng: phụ nữ muốn cho con bú thì không nên dùng thuốc này.'],
+ ntg:['care','Chưa biết nitroglycerin có trong sữa mẹ hay không, cũng chưa rõ ảnh hưởng lên trẻ bú và lên tạo sữa.'],
+ snp:['care','Không có thông tin về nitroprussiat trong sữa mẹ. Thiocyanat, một chất chuyển hóa của thuốc, thì có trong sữa mẹ; chưa rõ nồng độ đó có ý nghĩa lâm sàng hay không và kéo dài bao lâu.'],
+ esmo:['care','Chưa biết esmolol có bài tiết vào sữa mẹ hay không. Vì nhiều thuốc bài tiết vào sữa và vì nguy cơ phản ứng nặng ở trẻ bú, nhãn dặn phải cân nhắc ngừng cho bú hay ngừng thuốc.'],
+ mgso:['ok','Truyền magie tĩnh mạch cho người mang thai chỉ làm tăng rất ít nồng độ magie trong sữa mẹ, và trẻ hấp thu magie qua đường uống kém. Chưa rõ ảnh hưởng lên tạo sữa.'],
+ ura:['avoid','Chưa biết urapidil có vào sữa mẹ hay không, và không loại trừ được nguy cơ cho trẻ sơ sinh. Nhãn ghi không nên dùng urapidil trong thời gian cho con bú.'],
+ dilt:['care','Diltiazem có trong sữa mẹ. Một báo cáo với diltiazem uống gợi ý nồng độ trong sữa xấp xỉ nồng độ trong huyết thanh.']};
+const HARRT={
+ nica:['care','Suy thận vừa làm thanh thải nicardipin giảm rõ và AUC tăng. Nhãn dặn chỉnh liều thận trọng nhưng không cho bậc liều cụ thể, nên tăng thưa hơn và bám vào huyết áp.'],
+ ntg:['ok','Nhãn không nêu chỉnh liều theo chức năng thận. Chỉnh theo huyết áp và triệu chứng.'],
+ snp:['avoid','Nhãn giới hạn rõ bằng con số: eGFR dưới 30 mL/phút/1,73 m² thì tốc độ trung bình phải dưới 3 mcg/kg/phút; người vô niệu thì dưới 1 mcg/kg/phút. Thiocyanat còn tích lũy khi thận kém. Nên chọn thuốc hạ áp khác nếu có.'],
+ esmo:['care','Nhãn ghi không cần chỉnh liều khi suy thận, vì esmolol bị men esterase trong hồng cầu thủy phân. Nhưng cũng chính nhãn ghi: đã có báo cáo thuốc chẹn bêta đường tĩnh mạch gây tăng kali máu nguy hiểm tính mạng ở người chạy thận nhân tạo. Theo dõi điện giải suốt thời gian truyền.'],
+ mgso:['avoid','Magie thải qua thận nên suy thận là tình huống nguy hiểm nhất của thuốc này. Nhãn cho liều riêng: suy thận nặng hoặc nước tiểu dưới 0,5 mL/kg/h thì nạp 4 g rồi duy trì 1 g/h, tổng không quá 20 g trong 48 giờ. Người suy thận dễ ngộ độc magie hơn. Theo dõi phản xạ gân xương và magie máu sát.'],
+ ura:['care','Nhãn Đức xếp suy thận vừa đến nặng vào nhóm phải thận trọng đặc biệt nhưng không cho bậc liều cụ thể, nên tăng thưa hơn và bám vào huyết áp. Lưu ý thêm: nhãn chống chỉ định khi có shunt động tĩnh mạch, trừ shunt lọc máu không ảnh hưởng huyết động.'],
+ dilt:['ok','Nhãn không nêu chỉnh liều theo chức năng thận.']};
+Object.assign(PREG,HAPREG);Object.assign(LACT,HALACT);Object.assign(RRTD,HARRT);

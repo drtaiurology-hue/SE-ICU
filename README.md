@@ -17,6 +17,23 @@ Phần `Chọn thuốc` nằm ngay dưới khung Thông số ở cột trái, kh
 ## Hai chế độ nhập
 `Khoa phòng` hỏi 13 ô (14 nếu người bệnh là nữ, thêm ô thai kỳ): giường, tuổi, giới, cân nặng, chiều cao, mạch, huyết áp, MAP đích, kali, creatinin, glucose, kèm các ô đánh dấu chống chỉ định. Ở chế độ Khoa phòng, tab con `An thần, đau` biến mất hẳn. `ICU` hỏi thêm lactat, DKA/HHS, CPOT, RASS, loại sốc và cách chọn cân nặng. Giá trị đã nhập không mất khi đổi chế độ. Ở chế độ Khoa phòng mà có vận mạch, trang nhắc theo dõi liên tục và báo hồi sức.
 
+## Nhóm sản khoa
+
+Một bơm: `Magie sulfat`, cho dự phòng sản giật ở người tiền sản giật và cắt cơn ở người sản giật. Pha 7,5 g trong 50 mL thành 0,15 g/mL; với ống 15% (1,5 g/10 mL) hay gặp ở Việt Nam thì 5 ống vừa đủ 50 mL, không cần pha thêm. Duy trì 1 g/h chạy 6,7 mL/h.
+
+Thuốc này thải qua thận nên suy thận là tình huống nguy hiểm nhất: creatinin clearance dưới 30 hoặc đang lọc máu thì phần mềm chặn ở 1 g/h, đúng con số nhãn. Mục theo dõi đặt phản xạ gân xương bánh chè lên đầu vì mất phản xạ là dấu ngộ độc phải ngừng ngay.
+
+## Nhóm hạ áp
+Sáu bơm: `Nicardipin` · `Nitroglycerin` · `Natri nitroprussiat` · `Urapidil` · `Esmolol` · `Diltiazem`. Ô `Tình huống tăng huyết áp` ở tab con Huyết động (cơn tăng huyết áp, đột quỵ, bóc tách động mạch chủ, hội chứng vành cấp hoặc phù phổi cấp, tiền sản giật) quyết định phần mềm gợi ý thuốc nào.
+
+Khóa an toàn lấy thẳng từ mục chống chỉ định của nhãn: PDE5 (sildenafil, tadalafil, vardenafil) khóa nitroglycerin và nitroprussiat; tăng áp lực nội sọ khóa nitroglycerin; block nhĩ thất hoặc nhịp chậm khóa esmolol và diltiazem; hẹp chủ nặng khóa nicardipin; sốc tim khóa cả esmolol và diltiazem.
+
+Nitroprussiat có trần theo chức năng thận ngay trong phần mềm: eGFR dưới 30 thì trần 3 mcg/kg/phút, đang lọc máu hoặc vô niệu thì 1 mcg/kg/phút, còn lại 10. Trên 2 mcg/kg/phút thì phần mềm nhắc cyanid sinh ra nhanh hơn khả năng khử độc của cơ thể.
+
+Hai con số **không hạ quá 25% MAP trong giờ đầu** và **đích HATT 100–120 mmHg, nhịp tim dưới 60 khi bóc tách động mạch chủ** lấy từ hướng dẫn điều trị chứ không có trên nhãn; phần mềm ghi rõ điều đó ngay tại chỗ hiển thị và trong mục Nguồn.
+
+Urapidil không có nhãn FDA nên lấy từ Fachinformation Ebrantil i.v. 50 mg của Takeda (Đức): cách pha cho bơm tiêm điện, nồng độ tối đa tương hợp 4 mg/mL, tốc độ khởi đầu 2 mg/phút, duy trì trung bình 9 mg/h. Nhãn không cho trần duy trì cụ thể nên phần mềm cảnh báo khi vượt 30 mg/h. Nhãn cấm dùng trong thai kỳ và khi cho con bú.
+
 ## Tình huống đặc biệt
 Ô `Thai kỳ, cho con bú` với ba lựa chọn Không, Đang có thai, Đang cho con bú (chỉ hỏi khi người bệnh là nữ), ô `Lọc máu` (thận nhân tạo, lọc màng bụng, lọc liên tục, lọc kéo dài) và ô đánh dấu `Đang chạy ECMO`. Bật ô nào thì mỗi thẻ thuốc ở tab Cách pha hiện mục **Tình huống đặc biệt** với ba mức như phần mềm Liều Thận: `Dùng được`, `Cân nhắc`, `Tránh dùng`, kèm lý do. Tình huống chưa bật vẫn xem được trong mục thu gọn.
 
@@ -61,3 +78,13 @@ Thông số người bệnh chỉ nằm trong tab trình duyệt, không gửi �
 ## Liên hệ
 Bác sĩ Nguyễn Tấn Tài, Khoa Ngoại tiết niệu, Bệnh viện Đa khoa Xuyên Á Vĩnh Long
 Di động: 0837114949. E-Mail: drtaiurology@gmail.com
+
+## Khung Chọn thuốc
+
+Mặc định gập hết, chỉ hiện sáu tên nhóm. Bấm vào một nhóm thì nhóm đó mở ra và nhóm đang mở đóng lại, nên khung luôn gọn. Mỗi nhóm có huy hiệu đếm số bơm đang chạy trong nhóm, để biết nhóm nào có thuốc mà không cần mở ra xem. Trên màn hình 390 px, khung từ hơn 1000 px rút còn khoảng 290 px.
+
+## Màu theo nhóm
+
+Màu không còn là nhãn phân loại mà là một thang cảnh báo: đỏ cho vận mạch, nhạt dần qua sản khoa, hạ áp, giảm đau, an thần, tới gần trắng cho Actrapid. Khung Chọn thuốc chia thành các mục theo thang đó, mỗi mục một dải màu riêng.
+
+Biểu đồ nhật ký giữ bảng màu phân loại cũ, vì biểu đồ cần các màu phân biệt được với nhau trên nền trắng, điều mà một thang đỏ sang trắng không làm được.
