@@ -133,6 +133,12 @@ Bản in thêm khối **Thông số đã nhập**, chỉ hiện khi in. Khối n
 
 Câu cảnh báo trên bản chép và bản in phải giống hệt trên màn hình: chưa được hội đồng chuyên môn thẩm định, dược lâm sàng và trưởng khoa cần duyệt, cần hai người kiểm tra, không dùng cho trẻ em.
 
+## Số bản và bộ nhớ đệm
+
+GitHub Pages gửi tệp mã kèm `cache-control: max-age=600` mà tên tệp không đổi, nên trình duyệt cứ dùng lại bản cũ trong máy và người dùng tưởng bản cập nhật không chạy. Vì vậy mỗi địa chỉ tệp mang theo `?v=<số bản>`, và số bản hiện ngay dưới chân trang để biết máy đang chạy bản nào.
+
+**Mỗi lần tải bản mới lên kho phải đổi số bản ở hai chỗ**: bốn chỗ `?v=` trong `index.html` và hằng `BUILD` trong `app.js`. Không đổi thì người dùng vẫn thấy bản cũ. `tests/ui.test.js` kiểm hai chỗ này có khớp nhau không.
+
 ## Cách đặt tên
 
 Tên ô và tên đơn vị trong một phần mềm y tế là chỗ dễ gây hại mà không ai để ý, nên đã rà lại toàn bộ:

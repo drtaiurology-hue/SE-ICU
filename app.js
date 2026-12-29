@@ -253,6 +253,12 @@ function render(){
 
 /* tóm tắt mọi thông số đã nhập, chỉ hiện trên bản in: tờ giấy rời khỏi máy phải mang theo
    dữ liệu đã dùng để tính liều, nhất là cân nặng */
+/* Số bản phải khớp với ?v= trong index.html, nếu lệch là trang đang chạy mã cũ trong bộ nhớ đệm */
+const BUILD='2026-12-29.1';
+(()=>{const s=[...document.scripts].find(x=>/app\.js/.test(x.src||'')),m=(s?.src||'').match(/[?&]v=([^&]+)/);
+ const el=document.getElementById('build');if(el)el.textContent='Bản '+BUILD;
+ if(m&&m[1]!==BUILD)console.warn('Trang đang chạy mã cũ trong bộ nhớ đệm: '+m[1]+' so với '+BUILD)})();
+
 function psum(p){
  const out=[];
  for(const f of FIELDS){const [k,lab,unit,opts]=f,v=S[k];
