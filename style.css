@@ -90,3 +90,7 @@ footer{background:var(--top)}footer p{margin-top:6px}footer a{color:inherit;font
 dl{margin:14px 0 0;display:grid;gap:14px}dt{font-weight:700}dd{margin:2px 0 0;max-width:66ch}#chk{margin-top:10px}#chk .ck{font-size:16px;font-weight:400;padding:6px 0}#fields details label{display:block;margin-top:8px}#nguon{margin-top:20px}
 @media print{:root{color-scheme:light!important}main section[hidden]{display:block!important}.tabwrap,button,#nhap .cks,#pick,.demo,.steps,.insb,.t0 button,.seg,.tip{display:none!important}summary{display:none}.cols2,.cols,.src{display:block}.band{padding:10px 0}.pump,.det,.tr,table tr{break-inside:avoid}body{font-size:12px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.psum{display:none}
+@media print{.psum{display:block;margin:10px 0 4px;break-inside:avoid}
+ .psum h3{margin:0 0 4px;font-size:13px}
+ .psum p{margin:0;font-size:12px;line-height:1.55}}

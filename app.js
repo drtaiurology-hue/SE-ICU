@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const TABS=[['bom','Bơm'],['cach-pha','Cách pha'],['theo-doi','Theo dõi'],['an-toan','An toàn'],['nhat-ky','Nhật ký']];
 const DEMO={demo:1,tab:'bom',fg:'ng',pg:'',htn:'none',mode:'icu',preg:'no',rrt:'no',ecmo:false,bed:'',glu:'14,2',dm:'none',cp:[1,1,1,1],log:[],age:'62',sex:'m',kg:'60',cm:'165',sbp:'82',dbp:'45',hr:'108',goal:'65',lac:'4,2',k:'3,9',cre:'110',shock:'nk',rass:'1',rassT:'-1',cpot:'4',tube:true,cvc:true,wmode:'auto',sel:null,dose:{},done:{},t0:null};
-const BLANK={tab:'bom',fg:'ng',pg:'',htn:'none',mode:'icu',preg:'no',rrt:'no',ecmo:false,bed:'',glu:'',dm:'none',cp:[0,0,0,0],log:[],age:'',sex:'m',kg:'',cm:'',sbp:'',dbp:'',hr:'',goal:'65',lac:'',k:'',cre:'',shock:'nk',rass:'',rassT:'-1',cpot:'',tube:false,cvc:false,wmode:'auto',sel:null,dose:{},done:{},t0:null};
+const BLANK={tab:'bom',fg:'ng',pg:'',htn:'none',mode:'icu',preg:'no',rrt:'no',ecmo:false,bed:'',glu:'',dm:'none',cp:[0,0,0,0],log:[],age:'',sex:'m',kg:'',cm:'',sbp:'',dbp:'',hr:'',goal:'65',lac:'',k:'',cre:'',shock:'none',rass:'',rassT:'-1',cpot:'',tube:false,cvc:false,wmode:'auto',sel:null,dose:{},done:{},t0:null};
 const load=(st,k)=>{try{return JSON.parse(st().getItem(k))}catch{return null}},save=(st,k,v)=>{try{st().setItem(k,JSON.stringify(v))}catch{}};
 const SS=()=>sessionStorage,LS=()=>localStorage;
 let S,mixes=load(LS,'btd-mix')||{},undo=null;
@@ -14,6 +14,7 @@ const FIELDS=[['bed','Giường','mã'],['age','Tuổi','năm'],['sex','Giới',
  ['shock','Loại sốc',0,[['nk','Nhiễm khuẩn'],['tim','Tim'],['pv','Phản vệ'],['mau','Mất máu'],['tk','Thần kinh, giãn mạch'],['none','Không sốc']],'w3'],['wmode','Cân nặng để tính liều',0,[['auto','Tự động (BMI ≥ 30 thì hiệu chỉnh)'],['abw','Cân nặng thực'],['ibw','Cân nặng lý tưởng'],['adj','Cân nặng hiệu chỉnh']],'w3']];
 const WARD=new Set(['bed','age','sex','kg','cm','hr','sbp','dbp','goal','htn','k','cre','glu','preg','rrt']); // chế độ khoa phòng chỉ hỏi bấy nhiêu
 const CK=[['tube','Đã đặt nội khí quản'],['ecmo','Đang chạy ECMO'],['cvc','Có catheter trung tâm'],['liver','Suy gan nặng'],['egg','Dị ứng trứng, đậu nành'],['block','Block AV cao độ, nhịp chậm'],['lvot','Tắc đường ra thất trái, hẹp chủ nặng'],['pde5','Đang dùng thuốc cường dương (PDE5)'],['icp','Tăng áp lực nội sọ'],['maoi','Dùng IMAO trong 14 ngày']];
+const HTNN={con:'cơn tăng huyết áp',stroke:'đột quỵ',aorta:'bóc tách động mạch chủ',acs:'hội chứng vành cấp hoặc phù phổi cấp',tsg:'tiền sản giật'};
 const GN={vm:'Vận mạch',sk:'Sản khoa',ha:'Hạ áp',gd:'Giảm đau',at:'An thần',dh:'Insulin'};
 // Màu theo nhóm, thang từ đỏ (vận mạch) nhạt dần tới gần trắng (đường huyết)
 const CG={vm:'g1',sk:'g2',ha:'g3',gd:'g4',at:'g5',dh:'g6'},cg=d=>CG[d.g]||'g6';
@@ -62,8 +63,10 @@ function syringe(m,c){
 const HEX={g1:'#e8604a',g2:'#f0836c',g3:'#f5a28e',g4:'#f9bfb1',g5:'#fcdad1',g6:'#fdeee9'};
 
 function general(p,rs){
- const L=[],has=i=>rs.find(r=>r.d.id===i),dv=i=>has(i)?.dose||0,vm=rs.filter(r=>r.d.g==='vm'),ha=rs.filter(r=>r.d.g==='ha');
+ const L=[],has=i=>rs.find(r=>r.d.id===i),dv=i=>has(i)?.dose||0,vm=rs.filter(r=>r.d.g==='vm'),ha=rs.filter(r=>r.d.g==='ha'&&!r.stop.length);
  if(p.map<p.goal&&!vm.length)L.push([1,`MAP ${p.map} dưới đích ${p.goal} mà chưa chọn thuốc vận mạch.`]);
+ if(p.htn&&p.htn!=='none'&&isFinite(p.map)&&p.map<65)L.push([1,`Đã chọn bệnh cảnh ${HTNN[p.htn]} nhưng MAP chỉ ${fmt(p.map)}, dưới 65. Hai điều này không đi với nhau: người bệnh đang tụt áp chứ không phải đang cần hạ áp.${p.htn==='aorta'?' Bóc tách động mạch chủ mà tụt áp thường là vỡ ra ngoài, chèn ép tim hoặc hở van động mạch chủ cấp: hồi sức và gọi ngoại lồng ngực ngay, không truyền thuốc hạ áp.':''} Phần mềm đã khóa toàn bộ thuốc hạ áp.`]);
+ if(p.htn&&p.htn!=='none'&&['tim','pv'].includes(p.shock))L.push([1,`Đã chọn cùng lúc bệnh cảnh ${HTNN[p.htn]} và ${p.shock==='tim'?'sốc tim':'sốc phản vệ'}. Hai bệnh cảnh này kéo huyết áp về hai hướng ngược nhau; xem lại xem bức tranh nào đúng trước khi chạy bơm.`]);
  if(ha.length&&vm.length)L.push([1,'Đang chạy cả thuốc hạ áp và thuốc vận mạch. Xem lại chỉ định: hai nhóm này kéo ngược nhau, thường chỉ nên giữ một.']);
  if(ha.length)L.push([1,'Giờ đầu không nên hạ quá 25% MAP ban đầu, trừ bóc tách động mạch chủ thì hạ nhanh hơn, đích HATT 100–120 mmHg và tần số tim dưới 60 trong khoảng 20 phút. Hai con số này lấy từ hướng dẫn điều trị, không có trên nhãn thuốc.']);
  if(ha.length&&p.htn==='tsg')L.push([0,'Tiền sản giật: magie sulfat dự phòng co giật là việc riêng, thuốc hạ áp không thay được. Báo sản khoa và sơ sinh.']);
@@ -81,7 +84,9 @@ function general(p,rs){
  if(p.glu>=10&&!has('insu')&&!has('inDK'))L.push([0,`Đường huyết ${fmt(p.glu)}: xét truyền Actrapid khi ≥ 10 mmol/L hai lần liên tiếp.`]);
  if(has('insu')&&has('inDK'))L.push([1,'Đang chọn hai bơm Actrapid: chỉ giữ một.']);
  if(has('adre')&&(has('insu')||has('inDK')))L.push([0,'Adrenalin làm tăng đường huyết: khi giảm adrenalin phải giảm insulin theo.']);
- if(isNaN(p.bmi)&&p.kg>=80)L.push([0,'Chưa có chiều cao: không kiểm tra được béo phì, liều đang tính theo cân nặng thực.']);
+ {const nw=rs.filter(r=>['adj','ibw'].includes(r.d.wt)).map(r=>r.d.name);
+  if(isNaN(p.bmi)&&nw.length)L.push([1,`Chưa nhập chiều cao. ${nw.join(', ')} theo nhãn phải tính liều bằng cân nặng lý tưởng hoặc hiệu chỉnh, nhưng không có chiều cao thì phần mềm đành tính theo cân nặng thực ${fmt(p.kg)} kg. Người thừa cân sẽ bị quá liều theo cách này.`]);
+  else if(isNaN(p.bmi)&&p.kg>=80)L.push([0,'Chưa có chiều cao: không kiểm tra được béo phì.']);}
  if(p.lac>=2)L.push([0,`Lactat ${fmt(p.lac)}: đo lại sau 2 giờ.`]);
  if(['fent','morp','remi'].filter(has).length>1)L.push([1,'Đang chọn hai opioid cùng lúc: chỉ giữ một.']);
  if(['prop','mida','dexm'].filter(has).length>1)L.push([0,'Hai thuốc an thần cùng lúc: cộng dồn tụt huyết áp và ức chế hô hấp, giảm liều từng thuốc.']);
@@ -101,7 +106,8 @@ function timeline(rs){
 const hm=t=>`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
 const t0=()=>{const n=new Date();if(S.t0){const [h,m]=S.t0.split(':');n.setHours(+h,+m,0,0)}return n};
 const el=t=>!t?'Bắt đầu':t<60?`+${t} phút`:t<1440?`+${t/60} giờ`:`+${t/1440} ngày`;
-const at=t=>{const a=t0(),b=new Date(a.getTime()+t*6e4),k=Math.round((new Date(b).setHours(12,0,0,0)-new Date(a).setHours(12,0,0,0))/864e5);return [hm(b),k?`+${k} ngày`:'']};
+const dayTag=(k,t)=>k&&t<1440?(k===1?'hôm sau':`sau ${k} ngày`):'';   // mốc từ 1 ngày đã tự ghi +N ngày
+const at=t=>{const a=t0(),b=new Date(a.getTime()+t*6e4),k=Math.round((new Date(b).setHours(12,0,0,0)-new Date(a).setHours(12,0,0,0))/864e5);return [hm(b),k]};                              // k: lệch bao nhiêu ngày lịch, 0 là cùng ngày
 let last={rs:[],p:null};
 const run=rs=>rs.filter(r=>!r.stop.length);
 const neeOf=rs=>nee(Object.fromEntries(run(rs).map(r=>[r.d.id,r.dose])));
@@ -118,22 +124,26 @@ const CHC={tea:'var(--c-tea)',grn:'var(--c-grn)',vio:'var(--c-vio)',blu:'var(--c
 let CH=null;
 const lx=l=>l.v?l.v.map(o=>`${o.n}: ${o.off?'ngừng':`${fmt(o.q)} ${o.u} (${fmt(o.ml)} mL/h)`}`):(l.x||[]);
 function series(){
- const G=S.log,out=[],pick=f=>G.map(l=>{const x=f(l);return isFinite(x)&&x!==''?+x:null});
+ const G=S.log,out=[],pick=f=>G.map(l=>{const x=f(l);return x!=null&&x!==''&&isFinite(x)?+x:null});   // isFinite(null) là true nên phải loại null trước
  const add=(n,u,v,ref,rn)=>{if(v.some(x=>x!=null))out.push({n,u,c:'var(--pri)',v,ref,rn})};
  add('MAP','mmHg',pick(l=>l.m),num(S.goal)||null,'Đích');
  add('Mạch','lần/phút',pick(l=>l.h));
  add('Glucose','mmol/L',pick(l=>num(l.g)||null));
  const ids=[],meta={};
  G.forEach(l=>(l.v||[]).forEach(o=>{if(!ids.includes(o.i))ids.push(o.i);meta[o.i]=o}));
- ids.forEach(i=>out.push({n:meta[i].n,u:meta[i].u,c:CHC[meta[i].c]||'var(--c-vio)',step:1,
-  v:G.map(l=>{const o=(l.v||[]).find(o=>o.i===i);return o?(o.off?0:o.q):0})}));
+ ids.forEach(i=>{const first=G.findIndex(l=>(l.v||[]).some(o=>o.i===i));
+  out.push({n:meta[i].n,u:meta[i].u,c:CHC[meta[i].c]||'var(--c-vio)',step:1,
+   // trước lần đầu xuất hiện thì để trống: chưa chạy khác với chạy liều 0
+   v:G.map((l,j)=>{if(j<first)return null;const o=(l.v||[]).find(o=>o.i===i);return o?(o.off?0:o.q):0})})});
  return out}
 const ax1=v=>fmt(Math.abs(v)>=10?Math.round(v):Math.abs(v)>=1?Math.round(v*10)/10:Math.abs(v)>=.1?Math.round(v*100)/100:Math.round(v*1000)/1000);
 function chart(){
  const n=S.log.length,ser=n?series():[];if(!ser.length){CH=null;return ''}
  const W=Math.max(330,Math.min(1120,$('log').clientWidth||780));
  const L=52,R=96,TH=24,PH=50,PG=12,XH=22,x0=L,x1=W-R,iw=x1-x0;
- const xs=S.log.map((_,i)=>n===1?x0+iw/2:Math.round((x0+i*iw/(n-1))*10)/10);
+ const ts=S.log.map(l=>+l.t),tA=Math.min(...ts),tB=Math.max(...ts),span=isFinite(tB-tA)?tB-tA:0;
+ // đặt điểm theo thời gian thật, để khoảng cách trên trục đúng bằng khoảng cách ngoài đời
+ const xs=S.log.map((l,i)=>Math.round((n===1?x0+iw/2:span>0?x0+(l.t-tA)/span*iw:x0+i*iw/(n-1))*10)/10);
  const H=ser.length*(TH+PH+PG)+XH;
  CH={W,H,xs,x0,x1,top:0,bot:H-XH};
  let g='';
@@ -161,8 +171,9 @@ function chart(){
   if(n<=20)s.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${xs[i]}" cy="${Y(v)}" r="4" fill="${s.c}" class="cd"/>`});
   else if(li!=null)g+=`<circle cx="${xs[li]}" cy="${Y(lv)}" r="4" fill="${s.c}" class="cd"/>`;
   if(lv!=null)g+=`<text x="${x1+7}" y="${Y(lv)+4}" class="ce">${fmt(lv)}</text>`});
- const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(iw/78))));let ax='';
- S.log.forEach((l,i)=>{if(i%step&&i!==n-1)return;
+ let ax='',lastX=xs[0];const keep=S.log.map((_,i)=>i===0||i===n-1);
+ for(let i=1;i<n-1;i++)if(xs[i]-lastX>=78&&xs[n-1]-xs[i]>=78){keep[i]=true;lastX=xs[i]}
+ S.log.forEach((l,i)=>{if(!keep[i])return;
   ax+=`<text x="${xs[i]}" y="${H-6}" class="cy" text-anchor="${n===1?'middle':i===0?'start':i===n-1?'end':'middle'}">${dt(l.t).slice(0,5)}</text>`});
  ax+=`<text x="${x1}" y="${H-6}" class="cy" style="display:none"></text>`;
  return `<div id="chartwrap" class="cw"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Biểu đồ ${ser.length} chỉ số theo thời gian, ${n} lần ghi. Số liệu đầy đủ ở bảng bên dưới.">${g}${ax}<line id="xh" y1="0" y2="${H-XH}" class="ch" style="display:none"/></svg><div id="tip" class="tip" hidden></div></div>`}
@@ -200,7 +211,7 @@ function render(){
  <div class="tabs sub scroll" role="tablist" aria-label="Nhóm thông số">${gs.map(([k,l,fs])=>`<button type="button" role="tab" data-fg="${k}" aria-selected="${S.fg===k}">${l}${nEr(fs)?'<i class="dt er" title="Có ô nhập sai"></i>':nOn(k)?`<i class="dt n">${nOn(k)}</i>`:''}</button>`).join('')}</div>
  <div class="fgb">${fBody(S.fg)}</div>
  <ul class="er" role="alert">${Object.entries(p.err).filter(([k])=>String(S[k]).trim()!==''&&(!ward||WARD.has(k))).map(([,e])=>`<li>${esc(e)}</li>`).join('')}</ul>
- <div class="calc"><span>MAP <b>${fmt(p.map)}</b> mmHg</span><span>BMI <b>${fmt(Math.round(p.bmi*10)/10)}</b></span><span>Cân nặng lý tưởng <b>${fmt(Math.round(p.ibw))}</b> kg</span><span>Thanh thải creatinin <b>${fmt(Math.round(p.crcl))}</b> mL/phút</span>${p.glu?`<span>Đường huyết quy đổi <b>${fmt(Math.round(p.glu*18))}</b> mg/dL</span>`:''}</div>`);
+ ${psum(p)}<div class="calc"><span>MAP <b>${fmt(p.map)}</b> mmHg</span><span>BMI <b>${fmt(Math.round(p.bmi*10)/10)}</b></span><span>Cân nặng lý tưởng <b>${fmt(Math.round(p.ibw))}</b> kg</span><span>Thanh thải creatinin <b>${fmt(Math.round(p.crcl))}</b> mL/phút</span>${p.glu?`<span>Đường huyết quy đổi <b>${fmt(Math.round(p.glu*18))}</b> mg/dL</span>`:''}</div>`);
  // giá bơm
  const G=p.ok?general(p,rs):[];
  put('rack',!p.ok?`<div class="empty"><h2>Chưa đủ thông số</h2><p>${Object.values(p.err).map(esc).join('. ')}.</p></div>`:
@@ -227,7 +238,7 @@ function render(){
  <div>${spBox(d,p)}<h3>Theo dõi</h3><ul>${d.mon.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Cận lâm sàng</h3><ul>${d.labs.map(k=>`<li>${LABS[k][0]}</li>`).join('')}</ul></div></div></article>`}).join(''):'<p class="note">Nhập đủ thông số và chọn thuốc để xem cách pha.</p>');
  // mốc
  if(document.activeElement!==$('t0'))$('t0').value=hm(t0());
- put('time',rs.length?`<div class="tl">${timeline(rs).map(([t,e])=>{const [h,k]=at(t);return `<div class="tr"><div><b>${h}</b><span>${el(t)}${k&&t<1440?' · hôm sau':''}</span></div><div class="ev">${e.map(([,id,n,c,x])=>`<label class="ck"><input type="checkbox" id="ck-${id}"${S.done[id]?' checked':''}><span class="${S.done[id]?'dn':''}"><span class="tag ${c}">${n}</span>${esc(x)}${S.done[id]?` <b>Đã làm ${S.done[id]}</b>`:''}</span></label>`).join('')}</div></div>`}).join('')}</div>`:'<p class="note">Chưa có thuốc nào.</p>');
+ put('time',rs.length?`<div class="tl">${timeline(rs).map(([t,e])=>{const [h,k]=at(t);return `<div class="tr"><div><b>${h}</b><span>${el(t)}${dayTag(k,t)?' · '+dayTag(k,t):''}</span></div><div class="ev">${e.map(([,id,n,c,x])=>`<label class="ck"><input type="checkbox" id="ck-${id}"${S.done[id]?' checked':''}><span class="${S.done[id]?'dn':''}"><span class="tag ${c}">${n}</span>${esc(x)}${S.done[id]?` <b>Đã làm ${S.done[id]}</b>`:''}</span></label>`).join('')}</div></div>`}).join('')}</div>`:'<p class="note">Chưa có thuốc nào.</p>');
  put('chk',CHECKLIST.map((x,i)=>`<label class="ck"><input type="checkbox" id="ck-k${i}"${S.done['k'+i]?' checked':''}><span>${esc(x)}${S.done['k'+i]?` <b>${S.done['k'+i]}</b>`:''}</span></label>`).join(''));
  const rq=RESCUE.filter(([i])=>rs.some(r=>i.includes(r.d.id)));
  put('resc',rq.length?rq.map(([,n,x])=>`<div><dt>${n}</dt><dd>${esc(x)}</dd></div>`).join(''):'<div><dd>Chưa có thuốc nào.</dd></div>');
@@ -240,6 +251,20 @@ function render(){
  TABS.forEach(([k,l])=>{const b=$('t-'+k);if(b)b.innerHTML=esc(l)+(k==='bom'&&lock?` <b>${lock}</b>`:'')});
  $('copy').disabled=!rs.length;save(SS,'btd-ca',S);window.claude?.hot?.snapshot(()=>S)}
 
+/* tóm tắt mọi thông số đã nhập, chỉ hiện trên bản in: tờ giấy rời khỏi máy phải mang theo
+   dữ liệu đã dùng để tính liều, nhất là cân nặng */
+function psum(p){
+ const out=[];
+ for(const f of FIELDS){const [k,lab,unit,opts]=f,v=S[k];
+  if(v===''||v==null)continue;
+  const show=opts?(opts.find(o=>o[0]===v)||[])[1]:v;
+  if(show==null||show===''||/^Không/.test(String(show)))continue;   // bỏ các lựa chọn phủ định cho đỡ rối
+  const u=unit&&typeof unit==='string'&&k!=='bed'?' '+esc(unit):'';  // "mã" ở ô Giường là chữ gợi ý, không phải đơn vị
+  out.push(`${esc(lab)}: <b>${esc(String(show))}${u}</b>`)}
+ for(const [k,lab] of CK)if(S[k])out.push(esc(lab));
+ if(!out.length)return '';
+ return `<div class="psum"><h3>Thông số đã nhập (${S.mode==='ward'?'khoa phòng':'ICU'})</h3><p>${out.join(' · ')}</p></div>`}
+
 function text(){const {rs,p}=last,L=[`${S.demo?'CA VÍ DỤ. ':''}Bơm tiêm điện (${S.mode==='ward'?'khoa phòng':'ICU'}), bắt đầu ${hm(t0())}`,`${S.bed?`Giường ${S.bed}. `:''}${p.age} tuổi, ${p.sex==='f'?'nữ':'nam'}, ${fmt(p.kg)} kg, HA ${p.sbp}/${p.dbp} (MAP ${p.map}, đích ${p.goal}), mạch ${p.hr}`,
   ...(p.preg||p.bf||p.rrt!=='no'||p.ecmo?[`Tình huống: ${[p.preg&&'đang có thai',p.bf&&'đang cho con bú',p.rrt!=='no'&&rrtName(p.rrt),p.ecmo&&'đang chạy ECMO'].filter(Boolean).join(', ')}`]:[]),''];
  rs.forEach((r,i)=>{L.push(`${i+1}. ${r.d.name.toUpperCase()}`);if(r.stop.length)L.push(`   KHÔNG RA TỐC ĐỘ: ${r.stop.join(' ')}`);else L.push(`   Liều: ${fmt(r.dose)} ${r.d.unit}. Tốc độ: ${fmt(r.rate)} mL/h`,`   Pha: ${mixSteps(r).slice(0,2).join(' ')} Nồng độ ${fmt(r.m.conc)} ${cu(r.d)}`,`   Chỉnh: ${r.d.titr}`,`   Cho 24 giờ: ${sup(r)}`);
@@ -247,7 +272,7 @@ function text(){const {rs,p}=last,L=[`${S.demo?'CA VÍ DỤ. ':''}Bơm tiêm đi
  if(neeOf(rs))L.push('',`Tổng vận mạch quy đổi noradrenalin: ${fmt(Math.round(neeOf(rs)*1000)/1000)} mcg/kg/phút`);
  if(S.log.length)L.push('','NHẬT KÝ',...S.log.map(l=>`${dt(l.t)} MAP ${l.m}, mạch ${l.h}${l.g?`, glucose ${l.g}`:''}: ${lx(l).join('; ')}`));
  const G=general(p,rs);if(G.length)L.push('','LƯU Ý CHUNG',...G.map(g=>'- '+g[1]));
- L.push('','MỐC THEO DÕI',...timeline(rs).flatMap(([t,e])=>e.map(x=>`${at(t).filter(Boolean).join(' ')} (${el(t)}) ${x[2]}: ${x[4]}`)),'','CẬN LÂM SÀNG',...Object.keys(LABS).filter(k=>rs.some(r=>r.d.labs.includes(k))).map(k=>`- ${LABS[k][0]}: ${LABS[k][2]}`),'','Công cụ hỗ trợ tính. Cần hai người kiểm tra trước khi truyền.');return L.join('\n')}
+ L.push('','MỐC THEO DÕI',...timeline(rs).flatMap(([t,e])=>e.map(x=>`${[at(t)[0],dayTag(at(t)[1],t)].filter(Boolean).join(' ')} (${el(t)}) ${x[2]}: ${x[4]}`)),'','CẬN LÂM SÀNG',...Object.keys(LABS).filter(k=>rs.some(r=>r.d.labs.includes(k))).map(k=>`- ${LABS[k][0]}: ${LABS[k][2]}`),'','Công cụ hỗ trợ tính, chưa được hội đồng chuyên môn thẩm định. Dược lâm sàng và trưởng khoa cần duyệt bảng liều và công thức pha theo hàm lượng ống thuốc tại bệnh viện. Cần hai người kiểm tra trước khi truyền. Không dùng cho trẻ em.');return L.join('\n')}
 
 const edit=()=>{undo=null};
 document.addEventListener('input',e=>{const t=e.target,i=t.id;if(!i||i==='out')return;const [a,d]=i.split('-');
@@ -291,7 +316,7 @@ addEventListener('hashchange',()=>showTab(location.hash.slice(1),true));
 $('tabs').onclick=e=>{const k=e.target.closest('[data-tab]')?.dataset.tab;if(!k)return;location.hash=k;showTab(k,true)};
 $('tabs').onkeydown=e=>{const i=TABS.findIndex(([k])=>k===S.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
  if(!d)return;e.preventDefault();const k=TABS[(i+d+TABS.length)%TABS.length][0];location.hash=k;showTab(k,true);$('t-'+k).focus()};
-$('srcs').innerHTML=`<li><a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">Surviving Sepsis Campaign 2026, SCCM: MAP đích, noradrenalin, vasopressin, adrenalin, dobutamin</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10389095/">Bảng liều và cách pha vận mạch trong 50 mL; hydrocortison khi ≥ 0,25 mcg/kg/phút</a></li><li><a href="https://thuvienphapluat.vn/van-ban/the-thao-y-te/thong-tu-51-2017-tt-byt-huong-dan-phong-chan-doan-va-xu-tri-phan-ve-320095.aspx">Phản vệ: Thông tư 51/2017/TT-BYT</a></li><li>Insulin: <a href="https://www.medicines.org.uk/emc/product/3849/smpc">nhãn Actrapid</a>, <a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-on-glycemic-control-for-critically-ill">SCCM 2024 về đường huyết ở ICU</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11343900/">đồng thuận DKA và HHS 2024</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9854213/">Quy đổi noradrenalin, Kotani 2023</a></li><li>Lọc máu: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12621395/">liều giảm đau và an thần khi lọc máu ở người bệnh nặng, 2025</a> (bảng IHD, PIRRT, CRRT)</li><li>ECMO: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12641797/">dùng thuốc ở người lớn chạy ECMO, 2025</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12653448/">mức vòng ECMO hút thuốc, tổng quan thí nghiệm ngoài cơ thể</a></li><li>Thai kỳ và cho con bú: mục 8.1 và 8.2 của các nhãn FDA và nhãn Anh nêu trên; phân loại theo phần mềm Liều Thận (<a href="https://github.com/drtaiurology-hue/lieu-than">drtaiurology-hue/lieu-than</a>)</li><li>Nhãn FDA (DailyMed): <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=109aa5e6-4e42-4131-97b0-f24d3a4cb4e8">noradrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e8ebac1-5b32-47f9-a930-86a98a24dccc">adrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab267f4-9ec9-44fd-8521-f975074667d9">vasopressin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6b17b98b-e06d-42ed-925f-69aa2699dead">dobutamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08f23f6e-150d-45ea-098e-f2edf64c21a1">dopamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e489fab-75bc-4514-9bf2-85b8ed08a1b0">milrinon</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cc9ba6e-fa1b-405e-9de8-720c567b2a73">midazolam</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=28d7ba00-f824-4e55-139a-03f509c099db">propofol</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b4c8696-e23e-4c51-a4d2-babab5bd945a">remifentanil</a></li><li>Nhãn Anh (eMC): <a href="https://www.medicines.org.uk/emc/product/13154/smpc">dexmedetomidin</a>, <a href="https://www.medicines.org.uk/emc/product/14261/smpc">remifentanil</a>, <a href="https://www.medicines.org.uk/emc/product/15152/smpc">propofol</a>, <a href="https://www.medicines.org.uk/emc/product/2852/smpc">fentanyl</a>, <a href="https://www.medicines.org.uk/emc/product/5008/smpc">morphin</a></li><li>Hạ áp, nhãn FDA (DailyMed): <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0eb7d839-63d9-4b51-bf7b-4a8fde6339b5">nicardipin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3de5231c-f5c0-4c9b-ac73-7cf051530a62">nitroglycerin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5acf0836-93ff-4064-b888-3f560e8a558d">natri nitroprussiat</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017023a9-00f0-4284-861f-a3634d4fdb17">esmolol</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bae87a5-2137-467e-a1ad-79b2bc075e07">diltiazem</a>. Lấy từ các nhãn này: liều khởi đầu và trần, bậc chỉnh, chống chỉ định, giới hạn theo chức năng thận của nitroprussiat, cảnh báo cyanid, và mục 8.1, 8.2 về thai kỳ và cho con bú.</li><li>Magie sulfat sản khoa: <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03ebeabb-8386-4af4-3086-bdf3c3fc4a5a">nhãn FDA Magnesium Sulfate in 5% Dextrose Injection</a>. Đây là nhãn kiểu mới, có sẵn mục liều cho dự phòng sản giật và cắt cơn sản giật: nạp 4–6 g trong 15 phút, duy trì 1–2 g/h, tổng 30–40 g trong 24 giờ, suy thận nặng hoặc nước tiểu dưới 0,5 mL/kg/h thì nạp 4 g, duy trì 1 g/h và không quá 20 g trong 48 giờ, không dùng quá 5 đến 7 ngày. Dấu ngộ độc và ngưỡng magie máu lấy ở mục Quá liều.</li><li>Urapidil: <a href="https://fachinfo.de/fi/pdf/001992/ebrantil-r-i-v-50-mg">Fachinformation Ebrantil i.v. 50 mg (Takeda, Đức)</a>. Thuốc này không có nhãn FDA vì Mỹ không cấp phép. Lấy từ đây: cách pha cho bơm tiêm điện (20 mL dung dịch tiêm thành 50 mL), nồng độ tối đa tương hợp 4 mg/mL, tốc độ khởi đầu 2 mg/phút, liều duy trì trung bình 9 mg/h, sơ đồ tiêm 25 mg rồi 50 mg, và mục 4.6 về thai kỳ và cho con bú.</li><li>Chưa có nguồn từ nhãn: mức <b>không hạ quá 25% MAP trong giờ đầu</b> và đích <b>HATT 100–120 mmHg, nhịp tim dưới 60</b> khi bóc tách động mạch chủ. Hai con số này lấy từ hướng dẫn điều trị tăng huyết áp, nhãn thuốc không nêu. Dược lâm sàng cần đối chiếu với phác đồ của bệnh viện.</li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2391266/">Tổng quan opioid ở ICU</a>: tốc độ fentanyl, midazolam đã dùng trong nghiên cứu</li>`;
+$('srcs').innerHTML=`<li><a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">Surviving Sepsis Campaign 2026, SCCM: MAP đích, noradrenalin, vasopressin, adrenalin, dobutamin</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10389095/">Bảng liều và cách pha vận mạch trong 50 mL; hydrocortison khi ≥ 0,25 mcg/kg/phút</a></li><li><a href="https://thuvienphapluat.vn/van-ban/the-thao-y-te/thong-tu-51-2017-tt-byt-huong-dan-phong-chan-doan-va-xu-tri-phan-ve-320095.aspx">Phản vệ: Thông tư 51/2017/TT-BYT</a></li><li>Insulin: <a href="https://www.medicines.org.uk/emc/product/3849/smpc">nhãn Actrapid</a>, <a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-on-glycemic-control-for-critically-ill">SCCM 2024 về đường huyết ở ICU</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11343900/">đồng thuận DKA và HHS 2024</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9854213/">Quy đổi noradrenalin, Kotani 2023</a></li><li>Lọc máu: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12621395/">liều giảm đau và an thần khi lọc máu ở người bệnh nặng, 2025</a> (bảng IHD, PIRRT, CRRT)</li><li>ECMO: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12641797/">dùng thuốc ở người lớn chạy ECMO, 2025</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12653448/">mức vòng ECMO hút thuốc, tổng quan thí nghiệm ngoài cơ thể</a></li><li>Thai kỳ và cho con bú: mục 8.1 và 8.2 của các nhãn FDA và nhãn Anh nêu trên; phân loại theo phần mềm Liều Thận (<a href="https://github.com/drtaiurology-hue/lieu-than">drtaiurology-hue/lieu-than</a>)</li><li>Nhãn FDA (DailyMed): <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=109aa5e6-4e42-4131-97b0-f24d3a4cb4e8">noradrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e8ebac1-5b32-47f9-a930-86a98a24dccc">adrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab267f4-9ec9-44fd-8521-f975074667d9">vasopressin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6b17b98b-e06d-42ed-925f-69aa2699dead">dobutamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08f23f6e-150d-45ea-098e-f2edf64c21a1">dopamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e489fab-75bc-4514-9bf2-85b8ed08a1b0">milrinon</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cc9ba6e-fa1b-405e-9de8-720c567b2a73">midazolam</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=28d7ba00-f824-4e55-139a-03f509c099db">propofol</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b4c8696-e23e-4c51-a4d2-babab5bd945a">remifentanil</a></li><li>Nhãn Anh (eMC): <a href="https://www.medicines.org.uk/emc/product/13154/smpc">dexmedetomidin</a>, <a href="https://www.medicines.org.uk/emc/product/14261/smpc">remifentanil</a>, <a href="https://www.medicines.org.uk/emc/product/15152/smpc">propofol</a>, <a href="https://www.medicines.org.uk/emc/product/2852/smpc">fentanyl</a>, <a href="https://www.medicines.org.uk/emc/product/5008/smpc">morphin</a></li><li>Hạ áp, nhãn FDA (DailyMed): <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0eb7d839-63d9-4b51-bf7b-4a8fde6339b5">nicardipin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3de5231c-f5c0-4c9b-ac73-7cf051530a62">nitroglycerin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5acf0836-93ff-4064-b888-3f560e8a558d">natri nitroprussiat</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017023a9-00f0-4284-861f-a3634d4fdb17">esmolol</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bae87a5-2137-467e-a1ad-79b2bc075e07">diltiazem</a>. Lấy từ các nhãn này: liều khởi đầu và trần, bậc chỉnh, chống chỉ định, giới hạn theo chức năng thận của nitroprussiat, cảnh báo cyanid, và mục 8.1, 8.2 về thai kỳ và cho con bú.</li><li>Magie sulfat sản khoa: <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03ebeabb-8386-4af4-3086-bdf3c3fc4a5a">nhãn FDA Magnesium Sulfate in 5% Dextrose Injection</a>. Đây là nhãn kiểu mới, có sẵn mục liều cho dự phòng sản giật và cắt cơn sản giật: nạp 4–6 g trong 15 phút, duy trì 1–2 g/h, tổng 30–40 g trong 24 giờ, suy thận nặng hoặc nước tiểu dưới 0,5 mL/kg/h thì nạp 4 g, duy trì 1 g/h và không quá 20 g trong 48 giờ, không dùng quá 5 đến 7 ngày. Dấu ngộ độc và ngưỡng magie máu lấy ở mục Quá liều.</li><li>Urapidil: <a href="https://fachinfo.de/fi/pdf/001992/ebrantil-r-i-v-50-mg">Fachinformation Ebrantil i.v. 50 mg (Takeda, Đức)</a>. Thuốc này không có nhãn FDA vì Mỹ không cấp phép. Lấy từ đây: cách pha cho bơm tiêm điện (20 mL dung dịch tiêm thành 50 mL), nồng độ tối đa tương hợp 4 mg/mL, tốc độ khởi đầu 2 mg/phút, liều duy trì trung bình 9 mg/h, sơ đồ tiêm 25 mg rồi 50 mg, và mục 4.6 về thai kỳ và cho con bú.</li><li>Ngưỡng bắt đầu hạ áp mà phần mềm dùng để gợi ý thuốc, tất cả lấy từ hướng dẫn điều trị chứ không có trên nhãn thuốc, nên cần hội đồng chuyên môn duyệt trước khi dùng: bóc tách động mạch chủ HATT trên 120 (theo đích 100–120); tiền sản giật HATT từ 160 hoặc HATTr từ 110; cơn tăng huyết áp HATT từ 180 hoặc HATTr từ 120; đột quỵ HATT từ 180; hội chứng vành cấp HATT từ 110. Và một khóa chung: MAP dưới 65 thì phần mềm chặn mọi thuốc hạ áp.</li><li>Chưa có nguồn từ nhãn: mức <b>không hạ quá 25% MAP trong giờ đầu</b> và đích <b>HATT 100–120 mmHg, nhịp tim dưới 60</b> khi bóc tách động mạch chủ. Hai con số này lấy từ hướng dẫn điều trị tăng huyết áp, nhãn thuốc không nêu. Dược lâm sàng cần đối chiếu với phác đồ của bệnh viện.</li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2391266/">Tổng quan opioid ở ICU</a>: tốc độ fentanyl, midazolam đã dùng trong nghiên cứu</li>`;
 const start=d=>{S={...structuredClone(BLANK),...(d?.dose?d:load(SS,'btd-ca')||structuredClone(DEMO))};render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 showTab(location.hash.slice(1)||S.tab);

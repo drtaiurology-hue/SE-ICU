@@ -83,6 +83,56 @@ Di động: 0837114949. E-Mail: drtaiurology@gmail.com
 
 Mặc định gập hết, chỉ hiện sáu tên nhóm. Bấm vào một nhóm thì nhóm đó mở ra và nhóm đang mở đóng lại, nên khung luôn gọn. Mỗi nhóm có huy hiệu đếm số bơm đang chạy trong nhóm, để biết nhóm nào có thuốc mà không cần mở ra xem. Trên màn hình 390 px, khung từ hơn 1000 px rút còn khoảng 290 px.
 
+## Khóa an toàn cho nhóm hạ áp
+
+Hai tầng, độc lập với nhau:
+
+**Tầng gợi ý.** Phần mềm chỉ gợi ý thuốc hạ áp khi huyết áp thật sự đã trên ngưỡng điều trị của chính bệnh cảnh đó: bóc tách động mạch chủ HATT trên 120 (theo đích 100–120), tiền sản giật HATT từ 160 hoặc HATTr từ 110, cơn tăng huyết áp HATT từ 180 hoặc HATTr từ 120, đột quỵ HATT từ 180, hội chứng vành cấp HATT từ 110. Các ngưỡng này lấy từ hướng dẫn điều trị, **không có trên nhãn thuốc**, nên cần hội đồng chuyên môn duyệt.
+
+**Tầng thẻ thuốc.** MAP dưới 65 thì mọi thuốc hạ áp bị khóa cứng, không ra tốc độ bơm, kể cả khi người dùng tự bấm chọn. Tầng này không phụ thuộc vào bệnh cảnh đã chọn.
+
+Ngoài ra, chọn một bệnh cảnh tăng huyết áp trong khi MAP dưới 65 sẽ hiện cảnh báo nói thẳng rằng hai dữ kiện này mâu thuẫn; riêng bóc tách động mạch chủ thì nhắc đây là bệnh cảnh của vỡ, chèn ép tim hoặc hở van cấp.
+
+`tests/suggest.test.js` quét 65.951 tổ hợp thông số và bắt lỗi nếu có bất kỳ gợi ý nào mâu thuẫn với sinh lý.
+
+## Chiều cao và cơ sở tính liều
+
+Sáu bơm tính liều theo cân nặng lý tưởng hoặc hiệu chỉnh: fentanyl, remifentanil, ketamin, propofol, midazolam, dexmedetomidin. Không có chiều cao thì không tính được hai cân nặng đó, phần mềm đành dùng cân nặng thực, và người thừa cân sẽ bị quá liều. Đo thử trên người 150 kg: propofol 30,7 lên 45 mL/h, fentanyl 51,2 lên 75 mL/h, remifentanil 21,2 lên 45 mL/h, tức hơn gấp đôi.
+
+Vì vậy cảnh báo được đặt ngay trên thẻ thuốc, chỗ điều dưỡng đọc con số, chứ không chỉ ở phần ghi chú chung.
+
+## Giới hạn khi pha
+
+Người dùng sửa được lượng thuốc và thể tích, nên phần mềm kiểm hai điều mà trước đây chỉ nằm trong lời văn:
+
+Tốc độ làm bơm cạn **dưới một giờ** thì cảnh báo kèm số phút, vì phải thay bơm liên tục. Ở liều thường chỉ nitroglycerin và esmolol chạm ngưỡng này; ở liều trần có thêm noradrenalin, adrenalin, fentanyl, remifentanil và urapidil. Cảnh báo này cũng bắt được trường hợp pha loãng quá tay.
+
+Nồng độ urapidil **trên 4 mg/mL** thì cảnh báo, theo giới hạn tương hợp của nhãn Đức.
+
+## Mốc theo dõi và ngày
+
+Mốc dưới 24 giờ mà vượt qua nửa đêm thì ghi thêm hôm sau; mốc từ một ngày trở lên đã tự nói +1 ngày, +2 ngày nên không ghi thêm. Số ngày lấy từ lịch thật chứ không suy từ số giờ.
+
+`tests/audit.test.js` quét 1.344 cách pha và toàn bộ dữ liệu theo dõi: khớp thể tích, nồng độ, số ống, dung môi, mã xét nghiệm, thứ tự mốc, mục xử trí sự cố, và các xét nghiệm bắt buộc theo độc tính đã biết của từng thuốc.
+
+## Nhật ký và biểu đồ
+
+Hồ sơ ca bệnh và nhật ký nằm trong **sessionStorage**, đóng tab là mất, nên máy trạm dùng chung không giữ lại số liệu người bệnh. Chỉ thói quen pha thuốc của khoa nằm trong localStorage, và trong đó không có gì của người bệnh.
+
+Biểu đồ tách **mỗi chỉ số một ô riêng** vì các thuốc khác đơn vị nhau; không bao giờ chồng hai thang đo lên một trục.
+
+Trục ngang đặt điểm **theo thời gian thật**, nên ba lần chỉnh liều cách nhau 5 phút nằm sát nhau còn khoảng nghỉ mười tiếng thì rộng ra đúng như ngoài đời. Nhãn giờ chọn theo khoảng cách trên hình chứ không theo thứ tự, nên không chồng chữ khi các lần ghi dồn cục.
+
+Giá trị chưa có thì để trống chứ không vẽ bằng 0: thuốc chưa khởi động không có đường, lần nào không đo đường huyết thì đường gãy ở đó, và chưa đo lần nào thì không hiện ô. Phân biệt này quan trọng vì **0 nghĩa là đã ngừng thuốc**, khác hẳn với chưa chạy.
+
+## Bản chép và bản in
+
+Bản chép mang đủ: thông số người bệnh, từng bơm với liều, tốc độ, công thức pha, cách chỉnh và số ống cho 24 giờ, các lưu ý, tổng vận mạch quy đổi, nhật ký, lưu ý chung, mốc theo dõi và cận lâm sàng. Thuốc bị khoá thì ghi **KHÔNG RA TỐC ĐỘ** kèm lý do, và không kèm con số tốc độ nào.
+
+Bản in thêm khối **Thông số đã nhập**, chỉ hiện khi in. Khối này dựng thẳng từ bảng FIELDS nên không sót ô nào, kể cả những tab con đang đóng lúc bấm in. Tờ giấy rời khỏi máy phải mang theo dữ liệu đã dùng để tính liều, nhất là **cân nặng**, vì gần như mọi liều đều tính theo mcg/kg/phút.
+
+Câu cảnh báo trên bản chép và bản in phải giống hệt trên màn hình: chưa được hội đồng chuyên môn thẩm định, dược lâm sàng và trưởng khoa cần duyệt, cần hai người kiểm tra, không dùng cho trẻ em.
+
 ## Cách đặt tên
 
 Tên ô và tên đơn vị trong một phần mềm y tế là chỗ dễ gây hại mà không ai để ý, nên đã rà lại toàn bộ:

@@ -96,7 +96,11 @@ function checks(d,p,dose,m,rate){
  if(p.liver&&id==='ura')warn.push('Suy gan: nhãn urapidil xếp vào nhóm phải thận trọng đặc biệt.');
  if(p.liver&&id==='snp')warn.push('Suy gan: dễ ngộ độc cyanid hơn. Giữ liều thấp nhất và thời gian ngắn nhất.');
  if(p.rrt==='hd'&&id==='esmo')warn.push('Đang chạy thận nhân tạo: nhãn cảnh báo thuốc chẹn bêta tĩnh mạch có thể gây tăng kali máu nguy hiểm tính mạng. Theo dõi điện giải.');
- if(d.g==='ha'&&isFinite(p.map)&&p.map<70)warn.push(`MAP hiện tại ${fmt(p.map)}: xem lại chỉ định hạ áp trước khi truyền.`);
+ if(isFinite(rate)&&rate>0&&m.vol/rate<1)warn.push(`Tốc độ ${fmt(rate)} mL/h làm bơm ${fmt(m.vol)} mL cạn sau ${Math.round(m.vol/rate*60)} phút, phải thay bơm liên tục. Pha đậm hơn nếu nhãn cho phép, hoặc chuyển sang bơm thể tích.`);
+ if(id==='ura'&&m.conc>4.001)warn.push(`${fmt(m.conc)} mg/mL vượt nồng độ tương hợp tối đa của nhãn urapidil là 4 mg/mL.`);
+ if(isNaN(p.ibw)&&['adj','ibw'].includes(d.wt))warn.push(`Chưa nhập chiều cao nên liều đang tính theo cân nặng thực ${fmt(p.kg)} kg. Nhãn thuốc này tính theo cân nặng ${d.wt==='adj'?'hiệu chỉnh':'lý tưởng'}; nếu người bệnh thừa cân thì tốc độ đang cao hơn mức nhãn khuyên. Nhập chiều cao để ra liều đúng.`);
+ if(d.g==='ha'&&isFinite(p.map)&&p.map<65)stop.push(`MAP ${fmt(p.map)} dưới 65: không bắt đầu thuốc hạ áp khi huyết áp đang thấp. Tìm nguyên nhân tụt áp trước. Ngưỡng 65 lấy từ đích tưới máu của hướng dẫn điều trị, không có trên nhãn thuốc.`);
+ else if(d.g==='ha'&&isFinite(p.map)&&p.map<75)warn.push(`MAP hiện tại ${fmt(p.map)}: xem lại chỉ định hạ áp trước khi truyền.`);
  if(p.liver&&['fent','morp','mida','prop','dexm','keta'].includes(id))warn.push('Suy gan nặng: thải chậm, dùng liều thấp và chỉnh thưa hơn.');
  if(isNaN(p.crcl)&&['morp','mida','milr','snp'].includes(id)&&p.rrt==='no')warn.push('Chưa có creatinin: chưa chỉnh được theo chức năng thận.');
  if(p.rrt!=='no'&&RRTD[(d.mk||id)]&&RRTD[(d.mk||id)][0]!=='ok')warn.push(`Đang lọc máu: ${RRTD[(d.mk||id)][0]==='avoid'?'nên chọn thuốc khác':'cần chỉnh cách dùng'}, xem mục Tình huống đặc biệt ở tab Cách pha.`);
@@ -140,13 +144,16 @@ function suggest(p){
   else if(light&&!p.block&&p.hr>=60&&p.rass<=1)r.dexm='Đích an thần nhẹ, huyết động ổn: ít sảng hơn benzodiazepin.';
   else if(!p.egg)r.prop='Huyết động ổn: chỉnh nhanh, tỉnh nhanh.';
   else r.mida='Dị ứng trứng hoặc đậu nành: thay propofol.'}
- if(p.htn&&p.htn!=='none'){
-  if(p.htn==='aorta'){r.esmo='Bóc tách động mạch chủ: khống chế tần số tim bằng thuốc chẹn trước, rồi mới giãn mạch.';r.nica='Đã khống chế được tần số tim thì thêm thuốc giãn mạch để hạ huyết áp.'}
-  else if(p.htn==='acs')r.ntg='Hội chứng vành cấp hoặc phù phổi cấp: nitroglycerin vừa giảm tiền gánh vừa hạ huyết áp.';
-  else if(p.htn==='stroke')r.nica='Đột quỵ: nicardipin dễ chỉnh và không làm tăng áp lực nội sọ như nitroglycerin.';
-  else if(p.htn==='tsg')r.nica='Tiền sản giật: nicardipin là thuốc truyền quen dùng. Magie sulfat dự phòng co giật là việc riêng, thuốc hạ áp không thay được.';
-  else r.nica=`Cơn tăng huyết áp (HATT ${fmt(p.sbp)}): nicardipin dễ chỉnh, ít gây nhịp nhanh phản xạ hơn nitroprussiat.`}
+ // Ngưỡng bắt đầu hạ áp: lấy từ hướng dẫn điều trị, không có trên nhãn thuốc. Xem mục Nguồn.
+ const haOK=isFinite(p.map)&&p.map>=65,hi=(s,d)=>p.sbp>=s||(d&&p.dbp>=d);
+ if(p.htn&&p.htn!=='none'&&haOK){
+  if(p.htn==='aorta'&&p.sbp>120){r.esmo='Bóc tách động mạch chủ: khống chế tần số tim bằng thuốc chẹn trước, rồi mới giãn mạch.';r.nica='Đã khống chế được tần số tim thì thêm thuốc giãn mạch để hạ huyết áp.'}
+  else if(p.htn==='acs'&&p.sbp>=110)r.ntg='Hội chứng vành cấp hoặc phù phổi cấp: nitroglycerin vừa giảm tiền gánh vừa hạ huyết áp.';
+  else if(p.htn==='stroke'&&hi(180))r.nica='Đột quỵ: nicardipin dễ chỉnh và không làm tăng áp lực nội sọ như nitroglycerin.';
+  else if(p.htn==='tsg'&&hi(160,110))r.nica='Tiền sản giật: nicardipin là thuốc truyền quen dùng. Magie sulfat dự phòng co giật là việc riêng, thuốc hạ áp không thay được.';
+  else if(p.htn==='con'&&hi(180,120))r.nica=`Cơn tăng huyết áp (HATT ${fmt(p.sbp)}): nicardipin dễ chỉnh, ít gây nhịp nhanh phản xạ hơn nitroprussiat.`}
  if(p.htn==='tsg')r.mgso='Tiền sản giật: magie sulfat dự phòng co giật, chạy song song với thuốc hạ áp chứ không thay thế.';
- if(p.dm!=='none'&&p.dm)r.inDK=p.dm==='hhs'?'HHS: insulin liều thấp sau khi bù dịch.':'DKA: insulin truyền liên tục sau khi bù dịch và biết kali.';
+ if(p.glu<4){}
+ else if(p.dm!=='none'&&p.dm)r.inDK=p.dm==='hhs'?'HHS: insulin liều thấp sau khi bù dịch.':'DKA: insulin truyền liên tục sau khi bù dịch và biết kali.';
  else if(p.glu>=10)r.insu=`Đường huyết ${fmt(p.glu)} (≥ 10 mmol/L). Nên xác nhận bằng hai lần đo.`;
  return r}
