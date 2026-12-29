@@ -8,13 +8,13 @@ const SS=()=>sessionStorage,LS=()=>localStorage;
 let S,mixes=load(LS,'btd-mix')||{},undo=null;
 const RASS=[[4,'Hung hăng'],[3,'Rất kích động'],[2,'Kích động'],[1,'Bồn chồn'],[0,'Tỉnh, yên'],[-1,'Lơ mơ'],[-2,'An thần nhẹ'],[-3,'An thần vừa'],[-4,'An thần sâu'],[-5,'Không đánh thức được']].map(([v,l])=>[String(v),`${v>0?'+':v<0?'−':''}${Math.abs(v)} ${l}`]);
 const CPOT=[['Nét mặt',['Thư giãn','Căng','Nhăn nhó']],['Cử động',['Không cử động','Tự vệ','Vật vã']],['Trương lực cơ',['Mềm','Căng cứng','Rất căng']],['Theo máy thở hoặc phát âm',['Hợp tác, nói bình thường','Ho, than thở','Chống máy, kêu khóc']]];
-const FIELDS=[['bed','Giường','mã'],['age','Tuổi','năm'],['sex','Giới',0,[['m','Nam'],['f','Nữ']]],['kg','Cân nặng','kg'],['cm','Chiều cao','cm'],['hr','Mạch','l/ph'],['sbp','HATT','mmHg'],['dbp','HATTr','mmHg'],['goal','MAP đích',''],['htn','Tình huống tăng huyết áp',0,[['none','Không'],['con','Cơn tăng huyết áp'],['stroke','Đột quỵ'],['aorta','Bóc tách động mạch chủ'],['acs','Hội chứng vành cấp, phù phổi cấp'],['tsg','Tiền sản giật']],'w3'],['lac','Lactat','mmol/L'],['k','Kali','mmol/L'],['cre','Creatinin','µmol'],['glu','Glucose','mmol/L'],['preg','Thai kỳ, cho con bú',0,[['no','Không'],['yes','Đang có thai'],['bf','Đang cho con bú']],'w2'],['rrt','Lọc máu',0,RRTM,'w2'],
+const FIELDS=[['bed','Giường','mã'],['age','Tuổi','năm'],['sex','Giới',0,[['m','Nam'],['f','Nữ']]],['kg','Cân nặng','kg'],['cm','Chiều cao','cm'],['hr','Mạch','lần/phút'],['sbp','HA tâm thu','mmHg'],['dbp','HA tâm trương','mmHg'],['goal','MAP đích','mmHg'],['htn','Bệnh cảnh tăng huyết áp',0,[['none','Không'],['con','Cơn tăng huyết áp'],['stroke','Đột quỵ'],['aorta','Bóc tách động mạch chủ'],['acs','Hội chứng vành cấp, phù phổi cấp'],['tsg','Tiền sản giật']],'w3'],['lac','Lactat','mmol/L'],['k','Kali','mmol/L'],['cre','Creatinin','µmol/L'],['glu','Glucose','mmol/L'],['preg','Thai kỳ, cho con bú',0,[['no','Không'],['yes','Đang có thai'],['bf','Đang cho con bú']],'w2'],['rrt','Lọc máu',0,RRTM,'w2'],
  ['dm','Biến chứng tăng đường huyết',0,[['none','Không có DKA, HHS'],['dka','Toan ceton (DKA)'],['hhs','Tăng thẩm thấu (HHS)']],'w2'],['cpot','CPOT','0–8'],['rass','RASS hiện tại',0,[['','Chưa chấm'],...RASS],'w2'],
  ['rassT','RASS đích',0,RASS.slice(3),'w3'],
- ['shock','Loại sốc',0,[['nk','Nhiễm khuẩn'],['tim','Sốc tim'],['pv','Phản vệ'],['mau','Mất máu'],['tk','Thần kinh, giãn mạch'],['none','Không sốc']],'w3'],['wmode','Cân nặng để tính liều',0,[['auto','Tự động (BMI ≥ 30 thì hiệu chỉnh)'],['abw','Cân nặng thực'],['ibw','Cân nặng lý tưởng'],['adj','Cân nặng hiệu chỉnh']],'w3']];
+ ['shock','Loại sốc',0,[['nk','Nhiễm khuẩn'],['tim','Tim'],['pv','Phản vệ'],['mau','Mất máu'],['tk','Thần kinh, giãn mạch'],['none','Không sốc']],'w3'],['wmode','Cân nặng để tính liều',0,[['auto','Tự động (BMI ≥ 30 thì hiệu chỉnh)'],['abw','Cân nặng thực'],['ibw','Cân nặng lý tưởng'],['adj','Cân nặng hiệu chỉnh']],'w3']];
 const WARD=new Set(['bed','age','sex','kg','cm','hr','sbp','dbp','goal','htn','k','cre','glu','preg','rrt']); // chế độ khoa phòng chỉ hỏi bấy nhiêu
 const CK=[['tube','Đã đặt nội khí quản'],['ecmo','Đang chạy ECMO'],['cvc','Có catheter trung tâm'],['liver','Suy gan nặng'],['egg','Dị ứng trứng, đậu nành'],['block','Block AV cao độ, nhịp chậm'],['lvot','Tắc đường ra thất trái, hẹp chủ nặng'],['pde5','Đang dùng thuốc cường dương (PDE5)'],['icp','Tăng áp lực nội sọ'],['maoi','Dùng IMAO trong 14 ngày']];
-const GN={vm:'Vận mạch',sk:'Sản khoa',ha:'Hạ áp',gd:'Giảm đau',at:'An thần',dh:'Đường huyết'};
+const GN={vm:'Vận mạch',sk:'Sản khoa',ha:'Hạ áp',gd:'Giảm đau',at:'An thần',dh:'Insulin'};
 // Màu theo nhóm, thang từ đỏ (vận mạch) nhạt dần tới gần trắng (đường huyết)
 const CG={vm:'g1',sk:'g2',ha:'g3',gd:'g4',at:'g5',dh:'g6'},cg=d=>CG[d.g]||'g6';
 /* cập nhật DOM tại chỗ để không mất con trỏ khi đang gõ */
@@ -121,7 +121,7 @@ function series(){
  const G=S.log,out=[],pick=f=>G.map(l=>{const x=f(l);return isFinite(x)&&x!==''?+x:null});
  const add=(n,u,v,ref,rn)=>{if(v.some(x=>x!=null))out.push({n,u,c:'var(--pri)',v,ref,rn})};
  add('MAP','mmHg',pick(l=>l.m),num(S.goal)||null,'Đích');
- add('Mạch','l/ph',pick(l=>l.h));
+ add('Mạch','lần/phút',pick(l=>l.h));
  add('Glucose','mmol/L',pick(l=>num(l.g)||null));
  const ids=[],meta={};
  G.forEach(l=>(l.v||[]).forEach(o=>{if(!ids.includes(o.i))ids.push(o.i);meta[o.i]=o}));
@@ -188,7 +188,7 @@ function render(){
  const fGrid=l=>`<div class="grid">${l.map(fOne).join('')}</div>`;
  const GRPS=[['ng','Người bệnh',['bed','age','sex','kg','cm','wmode']],['hd','Huyết động',['hr','sbp','dbp','goal','shock','htn']],
   ['xn','Xét nghiệm',['lac','k','cre','glu','dm']],['at','An thần, đau',['cpot','rass','rassT']],
-  ['tt','Tình huống',['preg','rrt']],['cc','Chống chỉ định',[]]];
+  ['tt','Tình huống đặc biệt',['preg','rrt']],['cc','Tình trạng và tiền căn',[]]];
  const gs=GRPS.map(([k,l,ks])=>[k,l,FS.filter(f=>ks.includes(f[0]))]).filter(([k,,fs])=>fs.length||k==='cc');
  if(!gs.some(g=>g[0]===S.fg))S.fg=gs[0][0];
  const nOn=k=>k==='tt'?(S.sex==='f'&&S.preg!=='no'?1:0)+(S.rrt!=='no'?1:0)+(S.ecmo?1:0):k==='cc'?CK.filter(([c])=>c!=='ecmo'&&S[c]).length:0;
@@ -200,7 +200,7 @@ function render(){
  <div class="tabs sub scroll" role="tablist" aria-label="Nhóm thông số">${gs.map(([k,l,fs])=>`<button type="button" role="tab" data-fg="${k}" aria-selected="${S.fg===k}">${l}${nEr(fs)?'<i class="dt er" title="Có ô nhập sai"></i>':nOn(k)?`<i class="dt n">${nOn(k)}</i>`:''}</button>`).join('')}</div>
  <div class="fgb">${fBody(S.fg)}</div>
  <ul class="er" role="alert">${Object.entries(p.err).filter(([k])=>String(S[k]).trim()!==''&&(!ward||WARD.has(k))).map(([,e])=>`<li>${esc(e)}</li>`).join('')}</ul>
- <div class="calc"><span>MAP <b>${fmt(p.map)}</b></span><span>BMI <b>${fmt(Math.round(p.bmi*10)/10)}</b></span><span>CN lý tưởng <b>${fmt(Math.round(p.ibw))}</b> kg</span><span>ClCr <b>${fmt(Math.round(p.crcl))}</b> mL/ph</span>${p.glu?`<span>Glucose <b>${fmt(Math.round(p.glu*18))}</b> mg/dL</span>`:''}</div>`);
+ <div class="calc"><span>MAP <b>${fmt(p.map)}</b> mmHg</span><span>BMI <b>${fmt(Math.round(p.bmi*10)/10)}</b></span><span>Cân nặng lý tưởng <b>${fmt(Math.round(p.ibw))}</b> kg</span><span>Thanh thải creatinin <b>${fmt(Math.round(p.crcl))}</b> mL/phút</span>${p.glu?`<span>Đường huyết quy đổi <b>${fmt(Math.round(p.glu*18))}</b> mg/dL</span>`:''}</div>`);
  // giá bơm
  const G=p.ok?general(p,rs):[];
  put('rack',!p.ok?`<div class="empty"><h2>Chưa đủ thông số</h2><p>${Object.values(p.err).map(esc).join('. ')}.</p></div>`:

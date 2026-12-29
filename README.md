@@ -8,9 +8,9 @@
 `Bơm` nhập thông số và chỉnh tốc độ · `Cách pha` · `Theo dõi` mốc giờ và xét nghiệm · `An toàn` bảng kiểm và xử trí biến cố · `Nhật ký`. Địa chỉ trang nhớ tab đang mở (`#cach-pha`), chuyển tab bằng phím mũi tên trái phải. Khi in thì in cả năm tab. Thông tin liên hệ và mục Nguồn nằm ở chân trang, thấy được từ mọi tab.
 
 ## Tab con trong khung Thông số
-Khung nhập chia sáu tab con để không phải cuộn một cột dài: `Người bệnh` · `Huyết động` · `Xét nghiệm` · `An thần, đau` · `Tình huống` · `Chống chỉ định`. Mỗi lần chỉ hiện một nhóm, cao nhất sáu ô. Khung từ 1460 px xuống còn 585 px.
+Khung nhập chia sáu tab con để không phải cuộn một cột dài: `Người bệnh` · `Huyết động` · `Xét nghiệm` · `An thần, đau` · `Tình huống đặc biệt` · `Tình trạng và tiền căn`. Mỗi lần chỉ hiện một nhóm, cao nhất sáu ô. Khung từ 1460 px xuống còn 585 px.
 
-Vì ô bị ẩn vẫn tính vào kết quả nên tab con có dấu hiệu: **chấm đỏ** khi trong nhóm có ô nhập sai, **số** khi nhóm Tình huống hoặc Chống chỉ định đang bật mấy mục. Danh sách lỗi và dải MAP, BMI, ClCr luôn nằm ngoài tab con nên không bao giờ bị che.
+Vì ô bị ẩn vẫn tính vào kết quả nên tab con có dấu hiệu: **chấm đỏ** khi trong nhóm có ô nhập sai, **số** khi nhóm Tình huống đặc biệt hoặc Tình trạng và tiền căn đang bật mấy mục. Danh sách lỗi và dải MAP, BMI, ClCr luôn nằm ngoài tab con nên không bao giờ bị che.
 
 Phần `Chọn thuốc` nằm ngay dưới khung Thông số ở cột trái, không nằm lẫn dưới các bơm.
 
@@ -83,8 +83,19 @@ Di động: 0837114949. E-Mail: drtaiurology@gmail.com
 
 Mặc định gập hết, chỉ hiện sáu tên nhóm. Bấm vào một nhóm thì nhóm đó mở ra và nhóm đang mở đóng lại, nên khung luôn gọn. Mỗi nhóm có huy hiệu đếm số bơm đang chạy trong nhóm, để biết nhóm nào có thuốc mà không cần mở ra xem. Trên màn hình 390 px, khung từ hơn 1000 px rút còn khoảng 290 px.
 
+## Cách đặt tên
+
+Tên ô và tên đơn vị trong một phần mềm y tế là chỗ dễ gây hại mà không ai để ý, nên đã rà lại toàn bộ:
+
+- `HATT` và `HATTr` đổi thành `HA tâm thu` và `HA tâm trương`. Hai tên cũ chỉ khác nhau một chữ cái, nằm cạnh nhau, mà nhập nhầm thì MAP sai theo, kéo theo cả gợi ý thuốc và cảnh báo.
+- Đơn vị mạch đổi từ `l/ph` thành `lần/phút`, vì `l/ph` đọc được thành lít mỗi phút.
+- `ClCr ... mL/ph` đổi thành `Thanh thải creatinin ... mL/phút`, vì `mL/ph` chỉ khác `mL/h` một chữ cái, mà `mL/h` là tốc độ bơm in trên mọi thẻ thuốc.
+- Creatinin bổ sung `/L` còn thiếu, ô MAP đích bổ sung `mmHg`.
+- `Tình huống tăng huyết áp` đổi thành `Bệnh cảnh tăng huyết áp`, để trong phần mềm chỉ còn một chỗ gọi là tình huống.
+- Dòng tính sẵn viết đủ chữ thay vì viết tắt: `CN lý tưởng` thành `Cân nặng lý tưởng`, `Glucose ... mg/dL` thành `Đường huyết quy đổi ... mg/dL` để không lẫn với ô nhập đường huyết theo mmol/L.
+
 ## Màu theo nhóm
 
-Màu không còn là nhãn phân loại mà là một thang cảnh báo: đỏ cho vận mạch, nhạt dần qua sản khoa, hạ áp, giảm đau, an thần, tới gần trắng cho Actrapid. Khung Chọn thuốc chia thành các mục theo thang đó, mỗi mục một dải màu riêng.
+Màu không còn là nhãn phân loại mà là một thang cảnh báo: đỏ cho vận mạch, nhạt dần qua sản khoa, hạ áp, giảm đau, an thần, tới gần trắng cho insulin. Khung Chọn thuốc chia thành các mục theo thang đó, mỗi mục một dải màu riêng.
 
 Biểu đồ nhật ký giữ bảng màu phân loại cũ, vì biểu đồ cần các màu phân biệt được với nhau trên nền trắng, điều mà một thang đỏ sang trắng không làm được.
