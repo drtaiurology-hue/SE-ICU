@@ -1,17 +1,19 @@
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const DEMO={demo:1,bed:'',glu:'14,2',dm:'none',cp:[1,1,1,1],log:[],age:'62',sex:'m',kg:'60',cm:'165',sbp:'82',dbp:'45',hr:'108',goal:'65',lac:'4,2',k:'3,9',cre:'110',shock:'nk',rass:'1',rassT:'-1',cpot:'4',tube:true,cvc:true,wmode:'auto',sel:null,dose:{},done:{},t0:null};
-const BLANK={bed:'',glu:'',dm:'none',cp:[0,0,0,0],log:[],age:'',sex:'m',kg:'',cm:'',sbp:'',dbp:'',hr:'',goal:'65',lac:'',k:'',cre:'',shock:'nk',rass:'',rassT:'-1',cpot:'',tube:false,cvc:false,wmode:'auto',sel:null,dose:{},done:{},t0:null};
+const TABS=[['bom','Bơm'],['cach-pha','Cách pha'],['theo-doi','Theo dõi'],['an-toan','An toàn'],['nhat-ky','Nhật ký']];
+const DEMO={demo:1,tab:'bom',fg:'ng',mode:'icu',preg:'no',rrt:'no',ecmo:false,bed:'',glu:'14,2',dm:'none',cp:[1,1,1,1],log:[],age:'62',sex:'m',kg:'60',cm:'165',sbp:'82',dbp:'45',hr:'108',goal:'65',lac:'4,2',k:'3,9',cre:'110',shock:'nk',rass:'1',rassT:'-1',cpot:'4',tube:true,cvc:true,wmode:'auto',sel:null,dose:{},done:{},t0:null};
+const BLANK={tab:'bom',fg:'ng',mode:'icu',preg:'no',rrt:'no',ecmo:false,bed:'',glu:'',dm:'none',cp:[0,0,0,0],log:[],age:'',sex:'m',kg:'',cm:'',sbp:'',dbp:'',hr:'',goal:'65',lac:'',k:'',cre:'',shock:'nk',rass:'',rassT:'-1',cpot:'',tube:false,cvc:false,wmode:'auto',sel:null,dose:{},done:{},t0:null};
 const load=(st,k)=>{try{return JSON.parse(st().getItem(k))}catch{return null}},save=(st,k,v)=>{try{st().setItem(k,JSON.stringify(v))}catch{}};
 const SS=()=>sessionStorage,LS=()=>localStorage;
 let S,mixes=load(LS,'btd-mix')||{},undo=null;
 const RASS=[[4,'Hung hăng'],[3,'Rất kích động'],[2,'Kích động'],[1,'Bồn chồn'],[0,'Tỉnh, yên'],[-1,'Lơ mơ'],[-2,'An thần nhẹ'],[-3,'An thần vừa'],[-4,'An thần sâu'],[-5,'Không đánh thức được']].map(([v,l])=>[String(v),`${v>0?'+':v<0?'−':''}${Math.abs(v)} ${l}`]);
 const CPOT=[['Nét mặt',['Thư giãn','Căng','Nhăn nhó']],['Cử động',['Không cử động','Tự vệ','Vật vã']],['Trương lực cơ',['Mềm','Căng cứng','Rất căng']],['Theo máy thở hoặc phát âm',['Hợp tác, nói bình thường','Ho, than thở','Chống máy, kêu khóc']]];
-const FIELDS=[['bed','Giường','mã'],['age','Tuổi','năm'],['sex','Giới',0,[['m','Nam'],['f','Nữ']]],['kg','Cân nặng','kg'],['cm','Chiều cao','cm'],['hr','Mạch','l/ph'],['sbp','HATT','mmHg'],['dbp','HATTr','mmHg'],['goal','MAP đích',''],['lac','Lactat','mmol/L'],['k','Kali','mmol/L'],['cre','Creatinin','µmol'],['glu','Glucose','mmol/L'],
+const FIELDS=[['bed','Giường','mã'],['age','Tuổi','năm'],['sex','Giới',0,[['m','Nam'],['f','Nữ']]],['kg','Cân nặng','kg'],['cm','Chiều cao','cm'],['hr','Mạch','l/ph'],['sbp','HATT','mmHg'],['dbp','HATTr','mmHg'],['goal','MAP đích',''],['lac','Lactat','mmol/L'],['k','Kali','mmol/L'],['cre','Creatinin','µmol'],['glu','Glucose','mmol/L'],['preg','Thai kỳ, cho con bú',0,[['no','Không'],['yes','Đang có thai'],['bf','Đang cho con bú']],'w2'],['rrt','Lọc máu',0,RRTM,'w2'],
  ['dm','Biến chứng tăng đường huyết',0,[['none','Không có DKA, HHS'],['dka','Toan ceton (DKA)'],['hhs','Tăng thẩm thấu (HHS)']],'w2'],['cpot','CPOT','0–8'],['rass','RASS hiện tại',0,[['','Chưa chấm'],...RASS],'w2'],
  ['rassT','RASS đích',0,RASS.slice(3),'w3'],
  ['shock','Loại sốc',0,[['nk','Nhiễm khuẩn'],['tim','Sốc tim'],['pv','Phản vệ'],['mau','Mất máu'],['tk','Thần kinh, giãn mạch'],['none','Không sốc']],'w3'],['wmode','Cân nặng để tính liều',0,[['auto','Tự động (BMI ≥ 30 thì hiệu chỉnh)'],['abw','Cân nặng thực'],['ibw','Cân nặng lý tưởng'],['adj','Cân nặng hiệu chỉnh']],'w3']];
-const CK=[['tube','Đã đặt nội khí quản'],['cvc','Có catheter trung tâm'],['liver','Suy gan nặng'],['egg','Dị ứng trứng, đậu nành'],['block','Block AV cao độ, nhịp chậm'],['lvot','Tắc đường ra thất trái'],['maoi','Dùng IMAO trong 14 ngày']];
+const WARD=new Set(['bed','age','sex','kg','cm','hr','sbp','dbp','goal','k','cre','glu','preg','rrt']); // chế độ khoa phòng chỉ hỏi bấy nhiêu
+const CK=[['tube','Đã đặt nội khí quản'],['ecmo','Đang chạy ECMO'],['cvc','Có catheter trung tâm'],['liver','Suy gan nặng'],['egg','Dị ứng trứng, đậu nành'],['block','Block AV cao độ, nhịp chậm'],['lvot','Tắc đường ra thất trái'],['maoi','Dùng IMAO trong 14 ngày']];
 const GN={vm:'Vận mạch',gd:'Giảm đau',at:'An thần',dh:'Đường huyết'};
 /* cập nhật DOM tại chỗ để không mất con trỏ khi đang gõ */
 function morph(a,b){
@@ -27,6 +29,7 @@ const opt=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v
 const inp=(id,v,x='')=>`<input id="${id}" inputmode="decimal" value="${esc(v)}" ${x}>`;
 
 const mk=d=>d.mk||d.id;
+const rrtName=k=>{const s=RRTM.find(([x])=>x===k)[1];return s.charAt(0).toLowerCase()+s.slice(1)};
 function rowOf(d,p){
  const w=weightFor(d,p),m=mixFor(d,p,mixes[mk(d)]),st=d.start(p),dose=S.dose[d.id]??st[0];
  const raw=rateOf(d,dose,w.kg,m.conc),rate=r1(raw),c=checks(d,p,dose,m,rate);
@@ -37,6 +40,17 @@ const mixSteps=({d,m})=>[
  d.ins?`Rút ${fmt(m.amt)} IU (${fmt(m.draw)} mL) từ lọ ${ampT(d,m.a)} bằng bơm tiêm insulin. Đọc nhãn lọ: 100 hay 40 IU/mL.`:m.ampN<1?`Rút ${fmt(m.draw)} mL từ 1 ống ${ampT(d,m.a)}, bỏ phần thừa.`:`Lấy ${fmt(m.ampN)} ${d.vial||'ống'} ${ampT(d,m.a)}, tức ${fmt(m.draw)} mL thuốc.`,
  m.add>0?`Thêm ${fmt(m.add)} mL ${m.solv}.`:'Không pha thêm dung môi.',
  `Đủ ${fmt(m.vol)} mL, nồng độ ${fmt(m.conc)} ${cu(d)}. Dán nhãn: tên thuốc, nồng độ, giờ pha, người pha.`];
+const spRow=(lab,[k,x],on)=>`<div class="sp k-${k}${on?' on':''}"><b>${lab}</b> <span class="tag2">${KIND[k][0]}</span><p>${esc(x)}</p></div>`;
+function spBox(d,p){
+ const q=mk(d),rows=[];
+ if(PREG[q])rows.push(['Thai kỳ',PREG[q],p.preg]);
+ if(LACT[q])rows.push(['Cho con bú',LACT[q],p.bf]);
+ if(RRTD[q])rows.push(['Lọc máu',RRTD[q],p.rrt!=='no']);
+ if(ECMOD[q])rows.push(['ECMO',['care',ECMOD[q]],p.ecmo]);
+ if(!rows.length)return '';
+ const on=rows.filter(r=>r[2]),off=rows.filter(r=>!r[2]);
+ return `<h3>Tình huống đặc biệt</h3>${on.map(r=>spRow(...r)).join('')}${off.length?`<details class="spd"><summary>${on.length?'Các tình huống khác':'Thai kỳ, cho con bú, lọc máu, ECMO'}</summary>${off.map(r=>spRow(...r)).join('')}</details>`:''}`}
+const fOne=([k,l,u,o,c])=>`<div class="${c||''}"><label for="${k}">${l} ${u?`<span class="u">${u}</span>`:''}</label>${o?`<select id="${k}">${opt(o,S[k])}</select>`:inp(k,S[k],`aria-invalid="${!!(last.p.err[k]&&String(S[k]).trim()!=='')}"`)}</div>`;
 const sup=r=>{const s=supply(r.d,r.m,r.rate);return `${s.n} bơm, ${s.amp} ${r.d.ins?'lọ':r.d.vial||'ống'} ${ampT(r.d,r.m.a)}`};
 const formula=r=>`${fmt(r.dose)} ${r.d.unit}${perKg(r.d)?` × ${fmt(r.w.kg)} kg`:''}${hourly(r.d)>1?' × 60 phút':''} ÷ ${fmt(r.m.conc)} ${cu(r.d)} = ${fmt(r.raw)} mL/h`;
 function syringe(m,c){
@@ -66,6 +80,12 @@ function general(p,rs){
  if(['fent','morp','remi'].filter(has).length>1)L.push([1,'Đang chọn hai opioid cùng lúc: chỉ giữ một.']);
  if(['prop','mida','dexm'].filter(has).length>1)L.push([0,'Hai thuốc an thần cùng lúc: cộng dồn tụt huyết áp và ức chế hô hấp, giảm liều từng thuốc.']);
  if(vm.length&&rs.length>vm.length)L.push([0,'Vận mạch chạy nòng riêng. Không tiêm bolus hoặc tráng dây qua đường vận mạch.']);
+
+ if(p.preg)L.push([1,'Đang có thai: nằm nghiêng trái để đỡ chèn tĩnh mạch chủ dưới, theo dõi tim thai, báo sản khoa và sơ sinh sớm. Xem mục Tình huống đặc biệt của từng thuốc ở tab Cách pha.']);
+ if(p.bf)L.push([0,'Đang cho con bú: người mẹ nằm hồi sức thì thường không cho bú trực tiếp. Vắt sữa đều để giữ nguồn sữa, bỏ hay giữ sữa thì theo từng thuốc ở tab Cách pha, và hỏi sơ sinh trước khi cho bú lại.']);
+ if(p.rrt!=='no')L.push([0,`Đang lọc máu: ${rrtName(p.rrt)}. Tụt huyết áp hay xảy ra lúc bắt đầu buổi lọc và khi rút dịch nhanh. Xem mục Tình huống đặc biệt của từng thuốc.${p.rrt==='pd'?' Bảng nguồn không có cột lọc màng bụng: phần mềm dùng dòng thận nhân tạo, là mức thải thuốc nhiều hơn, nên đây là ước tính thận trọng.':''}`]);
+ if(p.ecmo)L.push([0,'Đang chạy ECMO: vòng ECMO hút mất thuốc tan trong mỡ (fentanyl, propofol, midazolam, dexmedetomidin) nên nhu cầu liều thường cao hơn và rất thay đổi. Chỉnh theo RASS và CPOT, đừng tính theo cân nặng rồi để yên.']);
+ if(S.mode==='ward'&&vm.length)L.push([1,'Đang ở chế độ Khoa phòng mà có vận mạch: cần theo dõi mạch và huyết áp liên tục, báo hồi sức và xét chuyển ICU.']);
  return L}
 
 function timeline(rs){
@@ -85,17 +105,95 @@ function insBox(r,p){const n=num(S.insN),k=perKg(r.d)?r.w.kg:1,cur=r.dose*k;let 
  if(n>=.5&&n<=80&&p.glu){const [v,t]=insAdjust(r.d.id==='inDK',n,p.glu,cur,r.w.kg);h=`<p class="big">${v===0?'Ngừng bơm':`${fmt(v)} IU/h`} <span class="u">(đang ${fmt(cur)})</span></p><p>${esc(t)}</p><button type="button" class="pri" data-a="ins" data-d="${r.d.id}" data-v="${v}">Áp dụng và ghi nhật ký</button>`}
  return `<div class="insb"><h3>Chỉnh theo đường huyết mới</h3><label for="insN">Đường huyết vừa đo <span class="u">mmol/L, lần trước ${fmt(p.glu)}, cách khoảng 1 giờ</span></label>${inp('insN',S.insN||'')}${h}</div>`}
 function addLog(){const {rs,p}=last;if(!p.ok||!rs.length)return;rs.forEach(r=>{if(!r.stop.length)S.dose[r.d.id]??=r.dose}); // chốt liều đang chạy
- S.log=[...S.log,{t:new Date().getTime(),m:p.map,h:p.hr,g:S.glu,r:S.rass,x:rs.map(r=>`${r.d.name}: ${r.stop.length?'ngừng':`${fmt(r.dose)} ${r.d.unit} (${fmt(r.rate)} mL/h)`}`)}]}
+ S.log=[...S.log,{t:new Date().getTime(),m:p.map,h:p.hr,g:S.glu,r:S.rass,
+  v:rs.map(r=>({i:r.d.id,n:r.d.name,c:r.d.cls,u:r.d.unit,q:r.stop.length?0:r.dose,ml:r.stop.length?0:r.rate,off:r.stop.length>0}))}]}
+/* ---- biểu đồ nhật ký: mỗi thuốc một ô riêng vì đơn vị khác nhau ---- */
+const CHC={vio:'var(--c-vio)',blu:'var(--c-blu)',yel:'var(--c-yel)',ora:'var(--c-ora)',pnk:'var(--c-pnk)'};
+let CH=null;
+const lx=l=>l.v?l.v.map(o=>`${o.n}: ${o.off?'ngừng':`${fmt(o.q)} ${o.u} (${fmt(o.ml)} mL/h)`}`):(l.x||[]);
+function series(){
+ const G=S.log,out=[],pick=f=>G.map(l=>{const x=f(l);return isFinite(x)&&x!==''?+x:null});
+ const add=(n,u,v,ref,rn)=>{if(v.some(x=>x!=null))out.push({n,u,c:'var(--pri)',v,ref,rn})};
+ add('MAP','mmHg',pick(l=>l.m),num(S.goal)||null,'Đích');
+ add('Mạch','l/ph',pick(l=>l.h));
+ add('Glucose','mmol/L',pick(l=>num(l.g)||null));
+ const ids=[],meta={};
+ G.forEach(l=>(l.v||[]).forEach(o=>{if(!ids.includes(o.i))ids.push(o.i);meta[o.i]=o}));
+ ids.forEach(i=>out.push({n:meta[i].n,u:meta[i].u,c:CHC[meta[i].c]||'var(--c-vio)',step:1,
+  v:G.map(l=>{const o=(l.v||[]).find(o=>o.i===i);return o?(o.off?0:o.q):0})}));
+ return out}
+const ax1=v=>fmt(Math.abs(v)>=10?Math.round(v):Math.abs(v)>=1?Math.round(v*10)/10:Math.abs(v)>=.1?Math.round(v*100)/100:Math.round(v*1000)/1000);
+function chart(){
+ const n=S.log.length,ser=n?series():[];if(!ser.length){CH=null;return ''}
+ const W=Math.max(330,Math.min(1120,$('log').clientWidth||780));
+ const L=52,R=96,TH=24,PH=50,PG=12,XH=22,x0=L,x1=W-R,iw=x1-x0;
+ const xs=S.log.map((_,i)=>n===1?x0+iw/2:Math.round((x0+i*iw/(n-1))*10)/10);
+ const H=ser.length*(TH+PH+PG)+XH;
+ CH={W,H,xs,x0,x1,top:0,bot:H-XH};
+ let g='';
+ ser.forEach((s,k)=>{
+  const top=k*(TH+PH+PG)+TH,bot=top+PH,vals=s.v.filter(v=>v!=null);
+  let lo=s.step?0:Math.min(...vals),hi=Math.max(...vals);
+  if(s.ref!=null&&isFinite(s.ref)){lo=Math.min(lo,s.ref);hi=Math.max(hi,s.ref)}
+  if(!isFinite(lo))lo=0;if(!isFinite(hi))hi=lo+1;
+  if(hi===lo)hi=lo+(Math.abs(lo)*.2||1);
+  const pad=(hi-lo)*(s.step?.24:.2);hi+=pad;if(!s.step)lo=Math.max(s.step?0:lo-pad,0);
+  const Y=v=>Math.round((bot-(v-lo)/(hi-lo)*PH)*10)/10;
+  let d='',gap=true,fx=null,lv=null,li=null;
+  s.v.forEach((v,i)=>{if(v==null){gap=true;return}
+   const X=xs[i];if(gap){d+=`M${X} ${Y(v)}`;gap=false;if(fx==null)fx=X}
+   else d+=s.step?`H${X}V${Y(v)}`:`L${X} ${Y(v)}`;lv=v;li=i});
+  if(s.step&&lv!=null&&n>0)d+=`H${x1}`;                       // liều đang chạy kéo tới mép phải
+  g+=`<text x="${x0}" y="${top-7}" class="cn">${esc(s.n)} <tspan class="cu">${esc(s.u)}</tspan></text>`
+   +`<line x1="${x0}" y1="${bot}" x2="${x1}" y2="${bot}" class="cx"/>`
+   +`<text x="${x0-6}" y="${top+9}" class="cy">${ax1(hi)}</text>`
+   +`<text x="${x0-6}" y="${bot}" class="cy">${ax1(lo)}</text>`;
+  if(s.step&&d)g+=`<path d="${d}L${x1} ${bot}L${fx} ${bot}Z" fill="${s.c}" opacity=".1"/>`;
+  if(s.ref!=null&&isFinite(s.ref)&&s.ref>=lo&&s.ref<=hi)
+   {const ry=Y(s.ref);g+=`<line x1="${x0}" y1="${ry}" x2="${x1}" y2="${ry}" class="cr"/><text x="${x0+iw/2}" y="${ry-top<14?ry+14:ry-6}" class="cy" text-anchor="middle">${esc(s.rn)} ${fmt(s.ref)}</text>`}
+  if(d)g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(n<=20)s.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${xs[i]}" cy="${Y(v)}" r="4" fill="${s.c}" class="cd"/>`});
+  else if(li!=null)g+=`<circle cx="${xs[li]}" cy="${Y(lv)}" r="4" fill="${s.c}" class="cd"/>`;
+  if(lv!=null)g+=`<text x="${x1+7}" y="${Y(lv)+4}" class="ce">${fmt(lv)}</text>`});
+ const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor(iw/78))));let ax='';
+ S.log.forEach((l,i)=>{if(i%step&&i!==n-1)return;
+  ax+=`<text x="${xs[i]}" y="${H-6}" class="cy" text-anchor="${n===1?'middle':i===0?'start':i===n-1?'end':'middle'}">${dt(l.t).slice(0,5)}</text>`});
+ ax+=`<text x="${x1}" y="${H-6}" class="cy" style="display:none"></text>`;
+ return `<div id="chartwrap" class="cw"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Biểu đồ ${ser.length} chỉ số theo thời gian, ${n} lần ghi. Số liệu đầy đủ ở bảng bên dưới.">${g}${ax}<line id="xh" y1="0" y2="${H-XH}" class="ch" style="display:none"/></svg><div id="tip" class="tip" hidden></div></div>`}
+function wireChart(){
+ const w=$('chartwrap');if(!w||!CH)return;
+ const move=e=>{const r=w.getBoundingClientRect(),x=(e.clientX-r.left)*CH.W/r.width;
+  let i=0,b=1e9;CH.xs.forEach((v,k)=>{const d=Math.abs(v-x);if(d<b){b=d;i=k}});
+  const l=S.log[i],xh=$('xh'),t=$('tip');if(!l)return;
+  xh.setAttribute('x1',CH.xs[i]);xh.setAttribute('x2',CH.xs[i]);xh.style.display='';
+  t.hidden=false;t.innerHTML=`<b>${dt(l.t)}</b>MAP ${fmt(l.m)}, mạch ${fmt(l.h)}${l.g?`, glucose ${esc(l.g)}`:''}<br>${lx(l).map(esc).join('<br>')}`;
+  const px=CH.xs[i]*r.width/CH.W;t.style.left=Math.round(Math.min(Math.max(px,0),r.width-t.offsetWidth))+'px'};
+ w.onpointermove=move;w.onpointerdown=move;
+ w.onpointerleave=()=>{$('xh').style.display='none';$('tip').hidden=true}}
+
 const dt=t=>{const d=new Date(t);return `${hm(d)} ${d.getDate()}/${d.getMonth()+1}`};
 
 function render(){
  const p=patient(S),sg=p.ok?suggest(p):{},ids=S.sel||Object.keys(sg);
  const rs=p.ok?DRUGS.filter(d=>ids.includes(d.id)).map(d=>rowOf(d,p)):[];last={rs,p};
  $('demo').hidden=!S.demo;$('new').textContent=undo?'Hoàn tác':'Bệnh nhân mới';
- put('fields',`<div class="grid">${FIELDS.map(([k,l,u,o,c])=>`<div class="${c||''}"><label for="${k}">${l} ${u?`<span class="u">${u}</span>`:''}</label>${o?`<select id="${k}">${opt(o,S[k])}</select>`:inp(k,S[k],`aria-invalid="${!!(p.err[k]&&String(S[k]).trim()!=='')}"`)}</div>`).join('')}</div>
- <details><summary>Chấm CPOT từng mục</summary>${CPOT.map(([l,o],i)=>`<label for="cp-${i}">${l}</label><select id="cp-${i}">${opt(o.map((x,v)=>[v,`${v} ${x}`]),S.cp[i])}</select>`).join('')}</details>
- <div class="cks">${CK.map(([k,l])=>`<label class="ck"><input type="checkbox" id="${k}"${S[k]?' checked':''}>${l}</label>`).join('')}</div>
- <ul class="er" role="alert">${Object.entries(p.err).filter(([k])=>String(S[k]).trim()!=='').map(([,e])=>`<li>${esc(e)}</li>`).join('')}</ul>
+ const ward=S.mode==='ward';let FS=ward?FIELDS.filter(f=>WARD.has(f[0])):FIELDS;
+ if(S.sex!=='f')FS=FS.filter(f=>f[0]!=='preg');   // thai kỳ chỉ hỏi khi người bệnh là nữ
+ const fGrid=l=>`<div class="grid">${l.map(fOne).join('')}</div>`;
+ const GRPS=[['ng','Người bệnh',['bed','age','sex','kg','cm','wmode']],['hd','Huyết động',['hr','sbp','dbp','goal','shock']],
+  ['xn','Xét nghiệm',['lac','k','cre','glu','dm']],['at','An thần, đau',['cpot','rass','rassT']],
+  ['tt','Tình huống',['preg','rrt']],['cc','Chống chỉ định',[]]];
+ const gs=GRPS.map(([k,l,ks])=>[k,l,FS.filter(f=>ks.includes(f[0]))]).filter(([k,,fs])=>fs.length||k==='cc');
+ if(!gs.some(g=>g[0]===S.fg))S.fg=gs[0][0];
+ const nOn=k=>k==='tt'?(S.sex==='f'&&S.preg!=='no'?1:0)+(S.rrt!=='no'?1:0)+(S.ecmo?1:0):k==='cc'?CK.filter(([c])=>c!=='ecmo'&&S[c]).length:0;
+ const nEr=fs=>fs.some(f=>p.err[f[0]]&&String(S[f[0]]).trim()!=='');
+ const fBody=k=>k==='cc'?`<div class="cks">${CK.filter(([c])=>c!=='ecmo').map(([c,l])=>`<label class="ck"><input type="checkbox" id="${c}"${S[c]?' checked':''}>${l}</label>`).join('')}</div>`
+  :`${fGrid(gs.find(g=>g[0]===k)[2])}${k==='at'?`<details><summary>Chấm CPOT từng mục</summary>${CPOT.map(([l,o],i)=>`<label for="cp-${i}">${l}</label><select id="cp-${i}">${opt(o.map((x,v)=>[v,`${v} ${x}`]),S.cp[i])}</select>`).join('')}</details>`:''}${k==='tt'?`<div class="cks spk"><label class="ck"><input type="checkbox" id="ecmo"${S.ecmo?' checked':''}>Đang chạy ECMO</label></div>`:''}`;
+ put('fields',`<div class="seg" role="group" aria-label="Chế độ nhập">${[['ward','Khoa phòng'],['icu','ICU']].map(([k,l])=>`<button type="button" data-a="mode" data-v="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join('')}</div>
+ <p class="note">${ward?'Bản rút gọn cho khoa phòng thường. Chuyển sang ICU để nhập lactat, RASS, CPOT, loại sốc và cách chọn cân nặng.':'Bản đầy đủ cho hồi sức.'}</p>
+ <div class="tabs sub scroll" role="tablist" aria-label="Nhóm thông số">${gs.map(([k,l,fs])=>`<button type="button" role="tab" data-fg="${k}" aria-selected="${S.fg===k}">${l}${nEr(fs)?'<i class="dt er" title="Có ô nhập sai"></i>':nOn(k)?`<i class="dt n">${nOn(k)}</i>`:''}</button>`).join('')}</div>
+ <div class="fgb">${fBody(S.fg)}</div>
+ <ul class="er" role="alert">${Object.entries(p.err).filter(([k])=>String(S[k]).trim()!==''&&(!ward||WARD.has(k))).map(([,e])=>`<li>${esc(e)}</li>`).join('')}</ul>
  <div class="calc"><span>MAP <b>${fmt(p.map)}</b></span><span>BMI <b>${fmt(Math.round(p.bmi*10)/10)}</b></span><span>CN lý tưởng <b>${fmt(Math.round(p.ibw))}</b> kg</span><span>ClCr <b>${fmt(Math.round(p.crcl))}</b> mL/ph</span>${p.glu?`<span>Glucose <b>${fmt(Math.round(p.glu*18))}</b> mg/dL</span>`:''}</div>`);
  // giá bơm
  const G=p.ok?general(p,rs):[];
@@ -120,24 +218,28 @@ function render(){
  <div><h3>Liều và tốc độ</h3>${r.stop.length?`<p class="er">${esc(r.stop.join(' '))}</p>`:`<p class="big">${fmt(r.dose)} ${d.unit} → ${fmt(r.rate)} mL/h</p><p class="note">${esc(formula(r))}, làm tròn ${fmt(r.rate)}.${perKg(d)?` Dùng ${WN[w.m]}.`:''}</p>`}<p>${esc(r.why)}</p>${d.bolus&&!r.stop.length?`<p>Liều đầu nếu cần: ${esc(d.bolus(p,w.kg))}.</p>`:''}
  ${m.bad||r.stop.some(x=>!/Vượt trần|Nhập liều/.test(x))?'':`<div class="steps" aria-label="Bảng liều và tốc độ, ${d.unit}"><span class="u">${d.unit} và mL/h</span>${pts.map(v=>`<button type="button" data-a="set" data-d="${d.id}" data-v="${v}" class="${Math.abs(v-r.dose)<1e-6?'on':''}"><span>${fmt(v)}</span><i style="width:${v/mx*100}%"></i><span>${fmt(r1(rateOf(d,v,w.kg,m.conc)))} mL/h</span></button>`).join('')}</div>`}
  ${d.ins&&!isNaN(p.glu)?insBox(r,p):''}<h3>Chỉnh liều</h3><p>${esc(d.titr)} ${m.bad?'':`Mỗi ${fmt(d.stepT)} ${d.unit} bằng ${fmt(r1(rateOf(d,d.stepT,w.kg,m.conc)))} mL/h.`}</p><h3>Giảm và ngừng</h3><p>${esc(d.stop)}</p></div>
- <div><h3>Theo dõi</h3><ul>${d.mon.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Cận lâm sàng</h3><ul>${d.labs.map(k=>`<li>${LABS[k][0]}</li>`).join('')}</ul></div></div></article>`}).join(''):'<p class="note">Nhập đủ thông số và chọn thuốc để xem cách pha.</p>');
+ <div>${spBox(d,p)}<h3>Theo dõi</h3><ul>${d.mon.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Cận lâm sàng</h3><ul>${d.labs.map(k=>`<li>${LABS[k][0]}</li>`).join('')}</ul></div></div></article>`}).join(''):'<p class="note">Nhập đủ thông số và chọn thuốc để xem cách pha.</p>');
  // mốc
  if(document.activeElement!==$('t0'))$('t0').value=hm(t0());
  put('time',rs.length?`<div class="tl">${timeline(rs).map(([t,e])=>{const [h,k]=at(t);return `<div class="tr"><div><b>${h}</b><span>${el(t)}${k&&t<1440?' · hôm sau':''}</span></div><div class="ev">${e.map(([,id,n,c,x])=>`<label class="ck"><input type="checkbox" id="ck-${id}"${S.done[id]?' checked':''}><span class="${S.done[id]?'dn':''}"><span class="tag ${c}">${n}</span>${esc(x)}${S.done[id]?` <b>Đã làm ${S.done[id]}</b>`:''}</span></label>`).join('')}</div></div>`}).join('')}</div>`:'<p class="note">Chưa có thuốc nào.</p>');
  put('chk',CHECKLIST.map((x,i)=>`<label class="ck"><input type="checkbox" id="ck-k${i}"${S.done['k'+i]?' checked':''}><span>${esc(x)}${S.done['k'+i]?` <b>${S.done['k'+i]}</b>`:''}</span></label>`).join(''));
  const rq=RESCUE.filter(([i])=>rs.some(r=>i.includes(r.d.id)));
  put('resc',rq.length?rq.map(([,n,x])=>`<div><dt>${n}</dt><dd>${esc(x)}</dd></div>`).join(''):'<div><dd>Chưa có thuốc nào.</dd></div>');
- put('log',S.log.length?`<table><thead><tr><th>Giờ</th><th>Người bệnh</th><th>Các bơm</th><th></th></tr></thead><tbody>${S.log.map((l,i)=>`<tr><td>${dt(l.t)}</td><td>MAP ${l.m}, mạch ${l.h}${l.r!==''?`, RASS ${esc(l.r)}`:''}${l.g?`, glucose ${esc(l.g)}`:''}</td><td>${l.x.map(esc).join('<br>')}</td><td><button type="button" data-a="del" data-v="${i}">Xóa</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Chưa ghi lần nào. Mỗi lần chỉnh liều, bấm "Ghi vào nhật ký" dưới các bơm. Liều đã ghi được giữ nguyên khi bạn cập nhật xét nghiệm.</p>');
+ put('log',S.log.length?`${chart()}<h3>Bảng chi tiết</h3><table><thead><tr><th>Giờ</th><th>Người bệnh</th><th>Các bơm</th><th></th></tr></thead><tbody>${S.log.map((l,i)=>`<tr><td>${dt(l.t)}</td><td>MAP ${l.m}, mạch ${l.h}${l.r!==''?`, RASS ${esc(l.r)}`:''}${l.g?`, glucose ${esc(l.g)}`:''}</td><td>${lx(l).map(esc).join('<br>')}</td><td><button type="button" data-a="del" data-v="${i}">Xóa</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Chưa ghi lần nào. Mỗi lần chỉnh liều, bấm "Ghi vào nhật ký" dưới các bơm. Liều đã ghi được giữ nguyên khi bạn cập nhật xét nghiệm.</p>');
  // xét nghiệm
  const lb=Object.keys(LABS).filter(k=>rs.some(r=>r.d.labs.includes(k)));
  put('labs',lb.length?`<table><thead><tr><th>Xét nghiệm</th><th>Để xem gì</th><th>Khi nào</th><th>Vì thuốc</th></tr></thead><tbody>${lb.map(k=>`<tr>${LABS[k].map(x=>`<td>${esc(x)}</td>`).join('')}<td>${rs.filter(r=>r.d.labs.includes(k)).map(r=>r.d.name).join(', ')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Chưa có thuốc nào.</p>');
+ wireChart();
+ const lock=rs.filter(r=>r.stop.length).length;   // bơm bị khóa: hiện số đỏ trên tab Bơm
+ TABS.forEach(([k,l])=>{const b=$('t-'+k);if(b)b.innerHTML=esc(l)+(k==='bom'&&lock?` <b>${lock}</b>`:'')});
  $('copy').disabled=!rs.length;save(SS,'btd-ca',S);window.claude?.hot?.snapshot(()=>S)}
 
-function text(){const {rs,p}=last,L=[`${S.demo?'CA VÍ DỤ. ':''}Bơm tiêm điện, bắt đầu ${hm(t0())}`,`${S.bed?`Giường ${S.bed}. `:''}${p.age} tuổi, ${p.sex==='f'?'nữ':'nam'}, ${fmt(p.kg)} kg, HA ${p.sbp}/${p.dbp} (MAP ${p.map}, đích ${p.goal}), mạch ${p.hr}`,''];
+function text(){const {rs,p}=last,L=[`${S.demo?'CA VÍ DỤ. ':''}Bơm tiêm điện (${S.mode==='ward'?'khoa phòng':'ICU'}), bắt đầu ${hm(t0())}`,`${S.bed?`Giường ${S.bed}. `:''}${p.age} tuổi, ${p.sex==='f'?'nữ':'nam'}, ${fmt(p.kg)} kg, HA ${p.sbp}/${p.dbp} (MAP ${p.map}, đích ${p.goal}), mạch ${p.hr}`,
+  ...(p.preg||p.rrt!=='no'||p.ecmo?[`Tình huống: ${[p.preg&&'đang có thai',p.bf&&'đang cho con bú',p.rrt!=='no'&&rrtName(p.rrt),p.ecmo&&'đang chạy ECMO'].filter(Boolean).join(', ')}`]:[]),''];
  rs.forEach((r,i)=>{L.push(`${i+1}. ${r.d.name.toUpperCase()}`);if(r.stop.length)L.push(`   KHÔNG RA TỐC ĐỘ: ${r.stop.join(' ')}`);else L.push(`   Liều: ${fmt(r.dose)} ${r.d.unit}. Tốc độ: ${fmt(r.rate)} mL/h`,`   Pha: ${mixSteps(r).slice(0,2).join(' ')} Nồng độ ${fmt(r.m.conc)} ${cu(r.d)}`,`   Chỉnh: ${r.d.titr}`,`   Cho 24 giờ: ${sup(r)}`);
   r.warn.forEach(w=>L.push('   Lưu ý: '+w));L.push(`   Theo dõi: ${r.d.mon.join('; ')}`)});
  if(neeOf(rs))L.push('',`Tổng vận mạch quy đổi noradrenalin: ${fmt(Math.round(neeOf(rs)*1000)/1000)} mcg/kg/phút`);
- if(S.log.length)L.push('','NHẬT KÝ',...S.log.map(l=>`${dt(l.t)} MAP ${l.m}, mạch ${l.h}${l.g?`, glucose ${l.g}`:''}: ${l.x.join('; ')}`));
+ if(S.log.length)L.push('','NHẬT KÝ',...S.log.map(l=>`${dt(l.t)} MAP ${l.m}, mạch ${l.h}${l.g?`, glucose ${l.g}`:''}: ${lx(l).join('; ')}`));
  const G=general(p,rs);if(G.length)L.push('','LƯU Ý CHUNG',...G.map(g=>'- '+g[1]));
  L.push('','MỐC THEO DÕI',...timeline(rs).flatMap(([t,e])=>e.map(x=>`${at(t).filter(Boolean).join(' ')} (${el(t)}) ${x[2]}: ${x[4]}`)),'','CẬN LÂM SÀNG',...Object.keys(LABS).filter(k=>rs.some(r=>r.d.labs.includes(k))).map(k=>`- ${LABS[k][0]}: ${LABS[k][2]}`),'','Công cụ hỗ trợ tính. Cần hai người kiểm tra trước khi truyền.');return L.join('\n')}
 
@@ -150,17 +252,19 @@ document.addEventListener('input',e=>{const t=e.target,i=t.id;if(!i||i==='out')r
  else if(['amp','solv','amt','vol'].includes(a)){const q=mk(DRUGS.find(x=>x.id===d)),m=mixes[q]={...mixes[q]};if(a==='solv')m.solv=t.value;else if(a==='amp')m.amp=+t.value;else{m[a]=num(t.value)||0;m[a+'S']=t.value}save(LS,'btd-mix',mixes)}
  else if(a==='cp'){S.cp[d]=+t.value;S.cpot=String(S.cp.reduce((x,y)=>x+y,0))}
  else if(i==='insN'||i==='bed')S[i]=t.value.slice(0,20);
- else if(i in LIM||['sex','shock','wmode','dm'].includes(i))S[i]=t.value;
+ else if(i in LIM||['sex','shock','wmode','dm','preg','rrt'].includes(i))S[i]=t.value;
  else if(CK.some(c=>c[0]===i))S[i]=t.checked;else return;
  edit();render()});
 document.addEventListener('focusout',e=>{if(/^(dose|rate|amt|vol|cp)-/.test(e.target.id))setTimeout(render)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const {a,d,v}=b.dataset,r=last.rs.find(r=>r.d.id===d);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-fg]');if(g){S.fg=g.dataset.fg;render();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const {a,d,v}=b.dataset,r=last.rs.find(r=>r.d.id===d);
  if(a==='up'||a==='dn'){const s=r.d.step,n=a==='up'?Math.floor(r.dose/s+1e-6)+1:Math.ceil(r.dose/s-1e-6)-1;S.dose[d]=+Math.max(s,n*s).toFixed(4)}
  if(a==='set')S.dose[d]=+v;
  if(a==='log')addLog();
  if(a==='del')S.log=S.log.filter((_,i)=>i!==+v);
  if(a==='ins'){S.dose[d]=+v/(perKg(r.d)?r.w.kg:1);S.glu=S.insN;S.insN='';render();addLog()}
  if(a==='auto')S.sel=null;
+ if(a==='mode')S.mode=v;
  if(a==='mix0'){delete mixes[mk(r.d)];save(LS,'btd-mix',mixes)}
  if(a==='tg'){if(!last.p.ok)return;const cur=S.sel||last.rs.map(r=>r.d.id);if(cur.includes(d)){S.sel=cur.filter(x=>x!==d);delete S.dose[d]}else S.sel=[...cur,d]}
  edit();render()});
@@ -169,9 +273,20 @@ $('now').onclick=()=>{S.t0=hm(new Date());render()};
 $('nhap').onsubmit=e=>e.preventDefault();
 $('copy').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);$('copied').textContent='Đã chép. Dán vào hồ sơ hoặc tin nhắn.'}catch{$('out').hidden=false;$('out').value=t;$('out').select();$('copied').textContent='Trình duyệt chặn chép tự động. Chép từ ô bên dưới.'}};
 $('print').hidden=self!==top;$('print').onclick=()=>window.print();
-document.querySelector('a[href="#nguon"]').onclick=()=>{$('nguon').open=true};
-$('srcs').innerHTML=`<li><a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">Surviving Sepsis Campaign 2026, SCCM: MAP đích, noradrenalin, vasopressin, adrenalin, dobutamin</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10389095/">Bảng liều và cách pha vận mạch trong 50 mL; hydrocortison khi ≥ 0,25 mcg/kg/phút</a></li><li><a href="https://thuvienphapluat.vn/van-ban/the-thao-y-te/thong-tu-51-2017-tt-byt-huong-dan-phong-chan-doan-va-xu-tri-phan-ve-320095.aspx">Phản vệ: Thông tư 51/2017/TT-BYT</a></li><li>Insulin: <a href="https://www.medicines.org.uk/emc/product/3849/smpc">nhãn Actrapid</a>, <a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-on-glycemic-control-for-critically-ill">SCCM 2024 về đường huyết ở ICU</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11343900/">đồng thuận DKA và HHS 2024</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9854213/">Quy đổi noradrenalin, Kotani 2023</a></li><li>Nhãn FDA (DailyMed): <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=109aa5e6-4e42-4131-97b0-f24d3a4cb4e8">noradrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e8ebac1-5b32-47f9-a930-86a98a24dccc">adrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab267f4-9ec9-44fd-8521-f975074667d9">vasopressin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6b17b98b-e06d-42ed-925f-69aa2699dead">dobutamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08f23f6e-150d-45ea-098e-f2edf64c21a1">dopamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e489fab-75bc-4514-9bf2-85b8ed08a1b0">milrinon</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cc9ba6e-fa1b-405e-9de8-720c567b2a73">midazolam</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=28d7ba00-f824-4e55-139a-03f509c099db">propofol</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b4c8696-e23e-4c51-a4d2-babab5bd945a">remifentanil</a></li><li>Nhãn Anh (eMC): <a href="https://www.medicines.org.uk/emc/product/13154/smpc">dexmedetomidin</a>, <a href="https://www.medicines.org.uk/emc/product/14261/smpc">remifentanil</a>, <a href="https://www.medicines.org.uk/emc/product/15152/smpc">propofol</a>, <a href="https://www.medicines.org.uk/emc/product/2852/smpc">fentanyl</a>, <a href="https://www.medicines.org.uk/emc/product/5008/smpc">morphin</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2391266/">Tổng quan opioid ở ICU</a>: tốc độ fentanyl, midazolam đã dùng trong nghiên cứu</li>`;
+$('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="false" data-tab="${k}">${esc(l)}</button>`).join('');
+function showTab(k,move){
+ if(!TABS.some(([x])=>x===k))k='bom';
+ S.tab=k;TABS.forEach(([x])=>{$('t-'+x).setAttribute('aria-selected',x===k);$('p-'+x).hidden=x!==k});
+ if(move){$('t-'+k).scrollIntoView({block:'nearest',inline:'nearest'});if(scrollY>0)scrollTo(0,0)}
+ if(S)render()}                       // vẽ lại để biểu đồ lấy đúng bề rộng tab
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S)render()},150)});
+addEventListener('hashchange',()=>showTab(location.hash.slice(1),true));
+$('tabs').onclick=e=>{const k=e.target.closest('[data-tab]')?.dataset.tab;if(!k)return;location.hash=k;showTab(k,true)};
+$('tabs').onkeydown=e=>{const i=TABS.findIndex(([k])=>k===S.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+ if(!d)return;e.preventDefault();const k=TABS[(i+d+TABS.length)%TABS.length][0];location.hash=k;showTab(k,true);$('t-'+k).focus()};
+$('srcs').innerHTML=`<li><a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">Surviving Sepsis Campaign 2026, SCCM: MAP đích, noradrenalin, vasopressin, adrenalin, dobutamin</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10389095/">Bảng liều và cách pha vận mạch trong 50 mL; hydrocortison khi ≥ 0,25 mcg/kg/phút</a></li><li><a href="https://thuvienphapluat.vn/van-ban/the-thao-y-te/thong-tu-51-2017-tt-byt-huong-dan-phong-chan-doan-va-xu-tri-phan-ve-320095.aspx">Phản vệ: Thông tư 51/2017/TT-BYT</a></li><li>Insulin: <a href="https://www.medicines.org.uk/emc/product/3849/smpc">nhãn Actrapid</a>, <a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-on-glycemic-control-for-critically-ill">SCCM 2024 về đường huyết ở ICU</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11343900/">đồng thuận DKA và HHS 2024</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9854213/">Quy đổi noradrenalin, Kotani 2023</a></li><li>Lọc máu: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12621395/">liều giảm đau và an thần khi lọc máu ở người bệnh nặng, 2025</a> (bảng IHD, PIRRT, CRRT)</li><li>ECMO: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12641797/">dùng thuốc ở người lớn chạy ECMO, 2025</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12653448/">mức vòng ECMO hút thuốc, tổng quan thí nghiệm ngoài cơ thể</a></li><li>Thai kỳ và cho con bú: mục 8.1 và 8.2 của các nhãn FDA và nhãn Anh nêu trên; phân loại theo phần mềm Liều Thận (<a href="https://github.com/drtaiurology-hue/lieu-than">drtaiurology-hue/lieu-than</a>)</li><li>Nhãn FDA (DailyMed): <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=109aa5e6-4e42-4131-97b0-f24d3a4cb4e8">noradrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e8ebac1-5b32-47f9-a930-86a98a24dccc">adrenalin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab267f4-9ec9-44fd-8521-f975074667d9">vasopressin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6b17b98b-e06d-42ed-925f-69aa2699dead">dobutamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08f23f6e-150d-45ea-098e-f2edf64c21a1">dopamin</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e489fab-75bc-4514-9bf2-85b8ed08a1b0">milrinon</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cc9ba6e-fa1b-405e-9de8-720c567b2a73">midazolam</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=28d7ba00-f824-4e55-139a-03f509c099db">propofol</a>, <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b4c8696-e23e-4c51-a4d2-babab5bd945a">remifentanil</a></li><li>Nhãn Anh (eMC): <a href="https://www.medicines.org.uk/emc/product/13154/smpc">dexmedetomidin</a>, <a href="https://www.medicines.org.uk/emc/product/14261/smpc">remifentanil</a>, <a href="https://www.medicines.org.uk/emc/product/15152/smpc">propofol</a>, <a href="https://www.medicines.org.uk/emc/product/2852/smpc">fentanyl</a>, <a href="https://www.medicines.org.uk/emc/product/5008/smpc">morphin</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2391266/">Tổng quan opioid ở ICU</a>: tốc độ fentanyl, midazolam đã dùng trong nghiên cứu</li>`;
 const start=d=>{S={...structuredClone(BLANK),...(d?.dose?d:load(SS,'btd-ca')||structuredClone(DEMO))};render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+showTab(location.hash.slice(1)||S.tab);
 setInterval(()=>{if(!S.t0&&!/^(INPUT|SELECT)$/.test(document.activeElement?.nodeName))render()},30000);
 }

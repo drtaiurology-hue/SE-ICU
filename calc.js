@@ -1,7 +1,7 @@
 /* Hàm tính thuần, không đụng giao diện */
 const fmt=(n,g=true)=>!isFinite(n)?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:n<1?3:n<10?2:1,useGrouping:g}).replace(/\./g,'\u00a0');
 const num=s=>{s=String(s??'').trim().replace(',','.').replace(/[−–]/,'-');return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?+s:NaN};
-const milrCap=p=>{const c=p.crcl;if(!(c<=50))return .75;for(const [k,v] of [[5,.2],[10,.23],[20,.28],[30,.33],[40,.38]])if(c<=k)return v;return .43};
+const milrCap=p=>{if(p.rrt&&p.rrt!=='no')return .2;const c=p.crcl;if(!(c<=50))return .75;for(const [k,v] of [[5,.2],[10,.23],[20,.28],[30,.33],[40,.38]])if(c<=k)return v;return .43};
 /* giới hạn hợp lý của đầu vào: [nhãn, min, max, bắt buộc] */
 const LIM={age:['Tuổi',18,110,1],kg:['Cân nặng',30,250,1],cm:['Chiều cao',120,220,0],sbp:['HA tâm thu',30,280,1],dbp:['HA tâm trương',10,180,1],hr:['Nhịp tim',20,250,1],
  lac:['Lactat',0,30,0],k:['Kali',1.5,9,0],cre:['Creatinin',15,2500,0],glu:['Đường huyết',.5,80,0],goal:['MAP đích',50,90,1],rass:['RASS hiện tại',-5,4,0],rassT:['RASS đích',-5,1,0],cpot:['CPOT',0,8,0]};
@@ -17,6 +17,7 @@ function patient(s){
  const ibw=(p.sex==='f'?45.5:50)+.91*(p.cm-152.4);
  p.ibw=isNaN(ibw)?NaN:Math.max(30,ibw);p.adj=p.ibw+.4*(p.kg-p.ibw);
  p.crcl=(140-p.age)*p.kg*(p.sex==='f'?.85:1)/(72*p.cre/88.4);
+ p.rrt=s.rrt||'no';p.preg=s.preg==='yes'&&p.sex==='f';p.bf=s.preg==='bf'&&p.sex==='f';p.ecmo=!!s.ecmo;
  p.ok=!Object.keys(p.err).length;return p}
 const WN={abw:'cân nặng thực',ibw:'cân nặng lý tưởng',adj:'cân nặng hiệu chỉnh'};
 function weightFor(d,p){
@@ -59,7 +60,7 @@ function insAdjust(dk,g,g0,cur,kg){
 function checks(d,p,dose,m,rate){
  const stop=[],warn=[],id=d.id,cap=Math.min(d.max,d.cap?d.cap(p):d.max);
  if(!(dose>0))stop.push(d.ins?'Insulin đang ngừng. Đo lại đường huyết sau 15 phút.':'Nhập liều lớn hơn 0.');
- if(dose>cap*1.0001)stop.push(`Vượt trần ${fmt(cap)} ${d.unit}${cap<d.max?' theo chức năng thận':''}.`);
+ if(dose>cap*1.0001)stop.push(`Vượt trần ${fmt(cap)} ${d.unit}${cap<d.max?(p.rrt!=='no'&&id==='milr'?' vì đang lọc máu':' theo chức năng thận'):''}.`);
  else if(dose>d.warn*1.0001)warn.push(`Liều trên ${fmt(d.warn)} ${d.unit}: cần bác sĩ hồi sức xem lại.`);
  else if(dose<d.lo*.999&&dose>0)warn.push(`Liều dưới dải thường dùng (${fmt(d.lo)}–${fmt(d.hi)}).`);
  if(m.bad)stop.push('Công thức pha không hợp lệ: thuốc nhiều hơn thể tích bơm.');
@@ -82,7 +83,11 @@ function checks(d,p,dose,m,rate){
  if(id==='morp'&&p.map<65)warn.push('MAP < 65: morphin gây giãn mạch. Ưu tiên fentanyl.');
  if(id==='mida'&&p.crcl<30)warn.push('ClCr < 30: chất chuyển hóa tích lũy, chậm tỉnh.');
  if(p.liver&&['fent','morp','mida','prop','dexm','keta'].includes(id))warn.push('Suy gan nặng: thải chậm, dùng liều thấp và chỉnh thưa hơn.');
- if(isNaN(p.crcl)&&['morp','mida','milr'].includes(id))warn.push('Chưa có creatinin: chưa chỉnh được theo chức năng thận.');
+ if(isNaN(p.crcl)&&['morp','mida','milr'].includes(id)&&p.rrt==='no')warn.push('Chưa có creatinin: chưa chỉnh được theo chức năng thận.');
+ if(p.rrt!=='no'&&RRTD[(d.mk||id)]&&RRTD[(d.mk||id)][0]!=='ok')warn.push(`Đang lọc máu: ${RRTD[(d.mk||id)][0]==='avoid'?'nên chọn thuốc khác':'cần chỉnh cách dùng'}, xem mục Tình huống đặc biệt ở tab Cách pha.`);
+ if(p.preg&&PREG[(d.mk||id)]&&PREG[(d.mk||id)][0]==='care')warn.push('Đang có thai: thuốc này chỉ dùng khi lợi ích vượt nguy cơ, xem mục Tình huống đặc biệt ở tab Cách pha.');
+ if(p.bf&&LACT[(d.mk||id)]&&LACT[(d.mk||id)][0]!=='ok')warn.push('Đang cho con bú: xem mục Tình huống đặc biệt ở tab Cách pha.');
+ if(p.ecmo&&ECMOD[(d.mk||id)])warn.push('Đang chạy ECMO: nhu cầu liều khác thường, xem mục Tình huống đặc biệt ở tab Cách pha.');
  if(d.ins){
   if(isNaN(p.glu))stop.push('Nhập đường huyết trước khi truyền insulin.');
   else if(p.glu<4)stop.push(`Đường huyết ${fmt(p.glu)} mmol/L: xử trí hạ đường huyết, không truyền insulin.`);

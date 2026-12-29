@@ -173,3 +173,69 @@ const RESCUE = [
  [['insu','inDK'],'Hạ đường huyết < 4 mmol/L','Ngừng bơm. Glucose 30% 50 mL (15 g) tĩnh mạch. Đo lại mỗi 15 phút đến khi ≥ 5 mmol/L. Chạy lại bằng nửa tốc độ cũ khi đã an toàn. DKA: không ngừng insulin lâu, tăng glucose truyền.'],
 ];
 const CHECKLIST = ['Đúng người bệnh, đúng thuốc, đúng đường truyền','Hàm lượng ống thuốc khớp với công thức pha','Hai người tính độc lập, ra cùng nồng độ và tốc độ','Nhãn bơm: thuốc, nồng độ, giờ pha, người pha','Đơn vị trên máy bơm là mL/h, đúng cỡ và hãng bơm tiêm','Đã đuổi khí, mở khóa, báo động tắc và hết thuốc đang bật','Có sẵn bơm dự phòng và thuốc xử trí biến cố'];
+
+/* ---------- Tình huống đặc biệt: thai kỳ, lọc máu, ECMO ----------
+   kind: 'ok' dùng được khi có chỉ định · 'care' chỉ dùng khi lợi ích vượt nguy cơ · 'avoid' tránh dùng.
+   Cách phân loại lấy theo phần mềm Liều Thận để hai phần mềm nói cùng một ngôn ngữ.
+   Thai kỳ: mục 8.1 nhãn FDA, riêng dexmedetomidin và insulin lấy nhãn Anh (eMC).
+   Lọc máu: Guzzo A, et al. Ann Intensive Care 2025 (giảm đau, an thần khi IHD, PIRRT, CRRT).
+   Bảng nguồn không có cột lọc màng bụng; lọc màng bụng lấy thuốc đi ít hơn thận nhân tạo nên
+   phần mềm dùng chung dòng thận nhân tạo và ghi rõ đó là suy ra.
+   ECMO: Mastrangelo S, et al. J Clin Med 2025; De Rosa S, et al. 2025 (bảng hút thuốc của vòng ECMO). */
+const RRTM=[['no','Không lọc máu'],['hd','Thận nhân tạo (HD)'],['pd','Lọc màng bụng (PD)'],['crrt','Lọc máu liên tục (CRRT)'],['sled','Lọc kéo dài (SLED, PIRRT)']];
+const KIND={ok:['Dùng được','ok'],care:['Cân nhắc','care'],avoid:['Tránh dùng','avoid']};
+
+const PREG={
+ nora:['ok','Dữ liệu ở thai phụ còn ít (báo cáo ca và vài thử nghiệm nhỏ lúc sinh) nhưng không thấy tăng dị tật lớn hay sẩy thai. Tụt huyết áp do sốc nhiễm khuẩn mới là nguy cơ chính cho cả mẹ và thai. Liều cao trên động vật làm giảm tưới máu rau thai: giữ liều thấp nhất đạt đích MAP.'],
+ adre:['care','Dữ liệu ở thai phụ chưa đủ để kết luận; trên thỏ, chuột nhắt và hamster thấy dị tật và chết phôi. Adrenalin co mạch tử cung nên dè dặt khi truyền kéo dài. Riêng phản vệ thì adrenalin vẫn là thuốc đầu tay, không được trì hoãn vì có thai.'],
+ vaso:['care','Không có dữ liệu ở thai phụ, chưa có nghiên cứu trên động vật. Vasopressin có thể gây co cứng tử cung, đe dọa giữ thai. Thanh thải vasopressin tăng ở quý 2 và quý 3 nên có thể phải tăng liều.'],
+ dobu:['care','Nghiên cứu trên chuột cống và thỏ không thấy hại cho thai, nhưng thuốc chưa được dùng cho thai phụ. Nhãn ghi chỉ dùng khi lợi ích mong đợi vượt rõ nguy cơ cho thai.'],
+ dopa:['care','Không có dữ liệu ở người. Trên chuột cống dùng trong giai đoạn tạo cơ quan đã thấy ảnh hưởng xấu đến phát triển, ở mức chỉ bằng một phần ba liều khởi đầu của người tính theo mcg/m². Cần vận mạch thì ưu tiên noradrenalin.'],
+ milr:['care','Trên chuột cống và thỏ không thấy gây quái thai, kể cả đường tĩnh mạch tới 2,5 lần liều tối đa của người. Chưa có dữ liệu ở thai phụ.'],
+ fent:['care','Dữ liệu ở thai phụ chưa đủ. Trên chuột cống, fentanyl gây chết phôi ở mức liều nằm trong khoảng dùng cho người, chưa thấy dị tật. Truyền opioid kéo dài gây hội chứng cai ở trẻ sơ sinh; cho gần lúc sinh thì trẻ có thể ức chế hô hấp, phải sẵn naloxon và người đỡ sơ sinh.'],
+ morp:['care','Các nghiên cứu đã công bố không thấy liên quan rõ giữa morphin và dị tật lớn. Trên động vật, tiêm dưới da sớm trong thai kỳ gây khuyết tật ống thần kinh ở mức 5 đến 16 lần liều ngày của người. Truyền kéo dài gây hội chứng cai ở trẻ sơ sinh.'],
+ remi:['care','Dữ liệu ở thai phụ chưa đủ; tiêm cho chuột cống và thỏ trong giai đoạn tạo cơ quan không thấy dị tật. Thuốc thải rất nhanh nên hay dùng trong sản khoa, nhưng vẫn ức chế hô hấp trẻ nếu cho gần lúc sinh.'],
+ keta:['care','Dữ liệu chủ yếu từ mổ lấy thai, không thấy hại cho mẹ và thai, nhưng cỡ mẫu nhỏ và không theo dõi dài. Chưa có dữ liệu ở các giai đoạn khác của thai kỳ. Trên chuột cống và thỏ thấy chậm phát triển xương.'],
+ prop:['ok','Dữ liệu nhiều chục năm từ thử nghiệm ngẫu nhiên, nghiên cứu đoàn hệ và loạt ca không thấy tăng dị tật lớn, sẩy thai hay kết cục xấu cho mẹ và thai; phần lớn là khi mổ lấy thai. Có báo cáo trẻ sơ sinh bị ức chế khi mẹ dùng lúc sinh. Đây là thuốc an thần có nhiều dữ liệu nhất trong thai kỳ.'],
+ mida:['care','Các nghiên cứu quan sát không thấy liên quan rõ giữa benzodiazepin và dị tật lớn. Nhưng trẻ của mẹ dùng benzodiazepin ở cuối thai kỳ có thể bị an thần và hội chứng cai sau sinh. Nếu cần an thần kéo dài, xét propofol trước.'],
+ dexm:['care','Dữ liệu ở thai phụ không có hoặc rất ít; trên động vật có độc tính sinh sản. Nhãn Anh ghi không dùng trong thai kỳ trừ khi tình trạng người bệnh đòi hỏi. Dữ liệu sau quý 1, chủ yếu khi mổ lấy thai, không thấy ảnh hưởng xấu.'],
+ insu:['ok','Không có hạn chế: insulin không qua rau thai. Cả hạ và tăng đường huyết do kiểm soát kém đều làm tăng dị tật và chết trong tử cung, nên phải kiểm soát chặt hơn bình thường. Nhu cầu insulin thường giảm ở quý 1 rồi tăng dần ở quý 2 và quý 3. Sau sinh nhu cầu trở lại như trước khi có thai: giảm liều ngay để tránh hạ đường huyết.']};
+
+const VMRRT=['ok','Chỉnh theo huyết áp đích, không chỉnh theo chức năng thận; lọc máu không lấy thuốc đi đáng kể. Lưu ý tụt huyết áp lúc bắt đầu buổi lọc và khi rút dịch nhanh: tăng tạm tốc độ và báo điều dưỡng lọc máu.'];
+const RRTD={
+ nora:VMRRT,adre:VMRRT,vaso:VMRRT,dobu:VMRRT,dopa:VMRRT,
+ milr:['care','Milrinon thải qua thận. Nhãn cho bảng tốc độ theo ClCr, thấp nhất là 0,20 mcg/kg/phút ở ClCr 5 mL/phút. Khi đang lọc máu, phần mềm hạ trần xuống mức đó rồi để bạn chỉnh theo huyết động. Đây là suy ra từ bảng ClCr của nhãn, nhãn không nêu riêng cho lọc máu.'],
+ morp:['avoid','Khi lọc máu nên chọn opioid khác. Morphin thải qua thận dưới dạng M3G và M6G; hai chất này tích lũy, vào não chậm và ra cũng chậm, gây an thần kéo dài nhiều ngày. Thận nhân tạo lấy đi được một phần morphin (khoảng 37%) nhưng sau buổi lọc nồng độ dội lại. Fentanyl hoặc remifentanil là lựa chọn thay thế.'],
+ fent:['care','Dùng liều thấp nhất có tác dụng. Fentanyl gắn protein nhiều và thể tích phân bố lớn nên lọc máu gần như không lấy đi được; chất chuyển hóa norfentanyl không còn hoạt tính nên ít gây hại. Truyền kéo dài vẫn tích lũy, nên ngắt an thần hằng ngày và chấm CPOT.'],
+ remi:['ok','Không cần chỉnh liều ở cả thận nhân tạo, lọc kéo dài và lọc liên tục: remifentanil bị men esterase trong máu và mô cắt, không phụ thuộc thận hay gan. Chất chuyển hóa acid thải qua thận và tăng cao khi suy thận nặng, nhưng yếu hơn remifentanil hàng nghìn lần.'],
+ keta:['ok','Không cần chỉnh liều ở mọi kiểu lọc máu. Ketamin chuyển hóa ở gan.'],
+ prop:['ok','Không cần chỉnh liều. Dược động học của propofol ở người suy thận mạn không khác người bình thường; thuốc gắn protein 99% nên lọc máu không lấy đi được.'],
+ mida:['care','Bảng liều cho lọc máu ghi không cần chỉnh, nhưng chất chuyển hóa α-hydroxymidazolam glucuronid thải qua thận và đã có báo cáo gây an thần kéo dài khi suy thận. Ngắt an thần hằng ngày, chấm RASS mỗi giờ cho tới khi đạt đích.'],
+ dexm:['ok','Không cần chỉnh liều; nhãn Anh cũng ghi không cần chỉnh ở suy thận. Thuốc chuyển hóa ở gan.'],
+ insu:['care','Thận suy thì thanh thải insulin giảm, nhu cầu insulin thường giảm theo và rất dễ hạ đường huyết. Đường huyết còn thay đổi trong buổi lọc vì dịch lọc có glucose: đo đường huyết trước, trong và sau buổi lọc, dày hơn lịch thường.']};
+
+const ECMOD={
+ fent:'Vòng ECMO hút mất nhiều fentanyl, có báo cáo mất tới 97%. Nhiều ca phải tăng đến trên 2000 mcg mỗi ngày. Tăng theo CPOT, đừng tính theo cân nặng rồi để yên.',
+ prop:'Propofol tan trong mỡ và gắn protein 99% nên bị màng lọc và dây hút mất, thường phải tăng liều. Vẫn giữ trần PRIS: không quá 4 mg/kg/h, và không kéo dài quá 48 giờ ở liều cao.',
+ mida:'Midazolam bị vòng ECMO hút mất, các nghiên cứu báo từ 35% đến 87%. Liều thường phải cao hơn, đồng thời dễ tích lũy khi kèm suy gan: ngắt an thần hằng ngày.',
+ dexm:'Có thể phải dùng liều khởi đầu cao hơn do thể tích phân bố tăng và vòng ECMO hút thuốc. Nhu cầu rất thay đổi giữa các ca, chỉnh theo RASS.',
+ morp:'Morphin ít tan trong mỡ nên vòng ECMO hút mất ít; thay đổi chủ yếu do suy tạng. Nhưng nếu kèm suy thận thì vẫn nên đổi opioid khác.',
+ keta:'Dữ liệu ở ECMO còn ít, mức bằng chứng thấp. Dùng như thuốc phối hợp và chỉnh theo RASS.'};
+
+/* Cho con bú: mục 8.2 của nhãn FDA, riêng insulin lấy nhãn Anh (eMC Actrapid).
+   Dobutamin: nhãn không nêu, phần mềm suy ra từ dược động học và ghi rõ như vậy. */
+const LACT={
+ nora:['ok','Không có dữ liệu về noradrenalin trong sữa mẹ hay sữa động vật, cũng chưa rõ ảnh hưởng lên trẻ bú và lên tạo sữa. Nhãn ghi không chờ đợi trẻ phơi nhiễm đáng kể, vì thuốc có nửa đời rất ngắn và gần như không hấp thu qua đường uống.'],
+ adre:['ok','Không có thông tin về adrenalin trong sữa mẹ. Do hấp thu qua đường uống kém và nửa đời ngắn, lượng trẻ bú nhận được dự kiến rất thấp. Nhãn nói rõ là thiếu dữ liệu lâm sàng nên không khẳng định chắc chắn được.'],
+ vaso:['care','Không có dữ liệu về vasopressin trong sữa mẹ hay sữa động vật, ảnh hưởng lên trẻ bú và lên tạo sữa.'],
+ dobu:['ok','Nhãn không nêu phần cho con bú. Dobutamin có nửa đời khoảng 2 phút và không hấp thu qua đường uống nên trẻ bú gần như không phơi nhiễm. Đây là suy ra từ dược động học, không phải lời nhãn.'],
+ dopa:['care','Không có dữ liệu về dopamin trong sữa mẹ, ảnh hưởng lên trẻ bú hay lên tạo sữa. Thêm một điểm cần nhớ: dopamin ức chế tiết prolactin nên có thể làm giảm sữa trong lúc truyền.'],
+ milr:['care','Chưa biết milrinon có vào sữa mẹ hay không. Nhãn ghi phải thận trọng khi dùng cho phụ nữ đang cho con bú.'],
+ fent:['care','Fentanyl có trong sữa mẹ; một nghiên cứu báo liều tương đối trẻ nhận được là 0,38% liều của mẹ. Chưa đủ thông tin về ảnh hưởng lên trẻ bú và lên tạo sữa. Theo dõi trẻ: ngủ nhiều, bú kém, thở chậm.'],
+ morp:['care','Morphin có trong sữa mẹ, nồng độ thay đổi nhiều giữa các nghiên cứu; một nghiên cứu đo tỉ lệ AUC sữa trên huyết tương là 2,5 trên 1. Theo dõi trẻ: ngủ nhiều, bú kém, thở chậm. Nếu mẹ suy thận thì M6G cũng tích lũy, càng nên đổi opioid khác.'],
+ remi:['care','Chưa biết remifentanil có vào sữa mẹ hay không; ở chuột đang cho con bú thì có. Vì các chất cùng họ fentanyl đều vào sữa nên nhãn ghi phải thận trọng. Bù lại, thuốc thải cực nhanh: ngừng truyền vài phút là nồng độ trong máu mẹ về gần không.'],
+ keta:['care','Ketamin và chất chuyển hóa có trong sữa mẹ. Chưa có dữ liệu về ảnh hưởng lên trẻ; theo dõi trẻ ngủ nhiều, thở chậm, tăng trương lực cơ và co giật cơ. Vì lo ngại độc tính thần kinh ở trẻ sơ sinh, nhãn ghi chỉ nên dùng ketamin cho phụ nữ đang cho con bú trong gây mê.'],
+ prop:['ok','Propofol có trong sữa mẹ với nồng độ thay đổi ở giai đoạn sớm sau sinh, nhưng dữ liệu hiện có không thấy phản ứng bất lợi ở trẻ bú. Chưa có dữ liệu về ảnh hưởng lên tạo sữa.'],
+ mida:['care','Nhãn hướng dẫn theo dõi trẻ ngủ nhiều, bú kém, chậm lên cân. Người mẹ có thể vắt và bỏ sữa ít nhất 4 đến 8 giờ sau khi dùng midazolam để an thần hoặc gây mê, cho bớt thuốc sang trẻ.'],
+ dexm:['care','Dexmedetomidin có trong sữa mẹ sau khi truyền tĩnh mạch. Chưa có thông tin về ảnh hưởng lên trẻ bú hay lên tạo sữa; dặn theo dõi trẻ quấy. Nhãn Anh ghi nồng độ trong sữa xuống dưới ngưỡng phát hiện trong vòng 24 giờ sau khi ngừng thuốc.'],
+ insu:['ok','Không có hạn chế: điều trị insulin cho mẹ đang cho con bú không gây nguy cơ cho trẻ. Nhưng liều insulin của mẹ có thể phải chỉnh lại trong thời gian cho bú.']};
