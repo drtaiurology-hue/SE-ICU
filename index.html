@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bơm tiêm điện ICU</title>
+<meta name="claude:search" content="Công cụ tính liều bơm tiêm điện cho hồi sức người lớn (ICU syringe pump infusion calculator). Nhập tuổi, cân nặng, huyết áp, chức năng thận; trang gợi ý thuốc vận mạch, giảm đau, an thần, insulin Actrapid, cách pha, tốc độ mL/h, mốc theo dõi, xét nghiệm, xử trí biến cố và nhật ký chỉnh liều. Giao diện giá bơm tiêm điện với nhãn thuốc màu tím, xanh, vàng, cam.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="band top">
+ <div class="wrap head"><h1>Bơm tiêm điện ICU</h1>
+  <p>Liều, cách pha, tốc độ và theo dõi cho thuốc vận mạch, giảm đau, an thần và insulin ở người lớn.</p>
+  <nav class="scroll"><a href="#nhap">Thông số</a><a href="#bom">Bơm</a><a href="#pha">Cách pha</a><a href="#moc">Mốc theo dõi</a><a href="#antoan">An toàn</a><a href="#xn">Cận lâm sàng</a><a href="#nhatky">Nhật ký</a><a href="#nguon">Nguồn</a><a href="#lienhe">Liên hệ</a></nav></div>
+ <div class="wrap main">
+  <form id="nhap" autocomplete="off">
+   <div class="fh"><h2>Thông số</h2><button type="button" id="new">Bệnh nhân mới</button></div>
+   <p id="demo" class="demo">Đang hiện ca ví dụ. Bấm "Bệnh nhân mới" để nhập ca của bạn.</p>
+   <div id="fields"></div>
+  </form>
+  <section id="bom"><div id="rack"></div><div id="pick"></div></section>
+ </div>
+</header>
+<main>
+ <section class="band" id="pha"><div class="wrap"><h2>Cách pha và chỉnh liều</h2><div id="detail"></div></div></section>
+ <section class="band tint" id="antoan"><div class="wrap src"><div><h2>Kiểm tra trước khi chạy bơm</h2><div id="chk"></div></div><div><h2>Xử trí nhanh khi có biến cố</h2><dl id="resc"></dl></div></div></section>
+ <section class="band" id="moc"><div class="wrap"><div class="fh"><h2>Mốc theo dõi</h2><div class="t0"><label for="t0">Giờ bắt đầu truyền</label><input type="time" id="t0"><button type="button" id="now">Bây giờ</button></div></div><div id="time"></div></div></section>
+ <section class="band tint" id="xn"><div class="wrap"><h2>Cận lâm sàng cần làm</h2><div id="labs"></div>
+  </div></section>
+ <section class="band" id="nhatky"><div class="wrap"><h2>Nhật ký chỉnh liều</h2><div id="log"></div>
+  <div class="copy"><button type="button" id="copy" class="pri">Chép toàn bộ kết quả</button><button type="button" id="print" hidden>In hoặc lưu PDF</button><span id="copied" role="status"></span></div><textarea id="out" hidden readonly aria-label="Kết quả dạng chữ"></textarea></div></section>
+ <section class="band tint"><div class="wrap src"><div><h2>Trước khi dùng cho người bệnh</h2>
+  <p>Công cụ này hỗ trợ tính toán, không thay chỉ định của bác sĩ và chưa được hội đồng chuyên môn nào thẩm định. Dược lâm sàng và trưởng khoa cần duyệt bảng liều, công thức pha theo hàm lượng ống thuốc tại bệnh viện.</p>
+  <p>Không dùng cho trẻ em, phụ nữ có thai, người lọc máu hoặc ECMO nếu chưa hỏi chuyên khoa.</p></div>
+  <div><h2>Phần chưa có nguồn chính thức</h2><p>Dải truyền liên tục của morphin (mg/h) và ketamin giảm đau (mg/kg/h), các bước giảm liều khi ngừng thuốc, và các bước tăng giảm Actrapid theo đường huyết là thực hành hồi sức thường gặp. Khoa cần duyệt hoặc thay bằng phác đồ của bệnh viện.</p>
+  <p>Thông số người bệnh và nhật ký chỉ nằm trong tab trình duyệt này, đóng tab là mất. Công thức pha đã sửa được nhớ trên máy này. Đừng nhập tên người bệnh.</p></div></div>
+  <div class="wrap"><details id="nguon"><summary>Nguồn đối chiếu</summary><ul id="srcs"></ul></details></div></section>
+</main>
+<footer class="band" id="lienhe"><div class="wrap"><h2>Bác sĩ Nguyễn Tấn Tài</h2><p>Khoa Ngoại tiết niệu, Bệnh viện Đa khoa Xuyên Á Vĩnh Long</p><p>Di động: <a href="tel:+84837114949">0837114949</a></p><p>E-Mail: <a href="mailto:drtaiurology@gmail.com">drtaiurology@gmail.com</a></p></div></footer>
+<script src="calc.js"></script><script src="drugs.js"></script><script src="app.js"></script>
+</body></html>
