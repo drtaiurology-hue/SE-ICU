@@ -139,6 +139,24 @@ GitHub Pages gửi tệp mã kèm `cache-control: max-age=600` mà tên tệp kh
 
 **Mỗi lần tải bản mới lên kho phải đổi số bản ở hai chỗ**: bốn chỗ `?v=` trong `index.html` và hằng `BUILD` trong `app.js`. Không đổi thì người dùng vẫn thấy bản cũ. `tests/ui.test.js` kiểm hai chỗ này có khớp nhau không.
 
+## Chạy kiểm thử
+
+```
+node tests/calc.test.js
+node tests/suggest.test.js
+node tests/audit.test.js
+node tests/ui.test.js
+```
+
+`tests/ui.test.js` nhận thêm một tham số tuỳ chọn là thư mục để lưu ảnh chụp màn hình và bản in PDF. **Mọi phép kiểm đều chạy dù có tham số đó hay không**; chỉ việc ghi ảnh và PDF mới phụ thuộc vào nó. Trước đây một phần lớn các phép kiểm nằm lọt trong nhánh chỉ chạy khi có thư mục ảnh, nên chúng im lặng không chạy và bộ kiểm thử vẫn báo đạt. Nếu sau này thêm phép kiểm mới, phải đặt ngoài nhánh `if(out)`.
+
+Vài điều dễ vấp khi viết thêm kiểm thử giao diện:
+
+- Nút **Bệnh nhân mới** đổi nhãn thành **Hoàn tác** sau lần bấm đầu, và nằm trong tab Bơm. Dùng hàm `newCase()`.
+- Thuốc được gợi ý thì chip **đã bật sẵn**; bấm nữa là tắt. Dùng `chipOn()` khi muốn chắc chắn bật.
+- Phép kiểm về trạng thái mặc định phải gọi `newCase()` trước, vì nó chạy giữa chừng sau nhiều thao tác.
+- `.note` đầu trang là mô tả chế độ; câu cảnh báo nằm ở `#lienhe .note`.
+
 ## Cách đặt tên
 
 Tên ô và tên đơn vị trong một phần mềm y tế là chỗ dễ gây hại mà không ai để ý, nên đã rà lại toàn bộ:
