@@ -247,6 +247,7 @@ const MARKS = {
 /* Biến cố và xử trí: [thuốc liên quan, tên, việc cần làm] */
 const RESCUE = [
  [['nora','adre','dopa'],'Thoát mạch','Ngừng truyền tại đó, hút lại, giữ kim. Tiêm thấm phentolamin 5–10 mg pha 10–15 mL NaCl 0,9%, tốt nhất trong 12 giờ. Chuyển sang đường khác ngay.'],
+ [['vaso'],'Thoát mạch vasopressin','Ngừng truyền tại đó, hút lại, giữ kim, không bơm rửa dây. Chuyển sang đường khác ngay. Vasopressin co mạch qua thụ thể V1 nên phentolamin không đối kháng trực tiếp: y văn vẫn dùng phentolamin 5–10 mg pha 10–15 mL NaCl 0,9% tiêm thấm, hoặc nitroglycerin bôi tại chỗ, chỉ nhờ tác dụng giãn mạch chứ không phải thuốc giải. Chứng cứ còn yếu, chủ yếu từ báo cáo ca: hội chẩn sớm.'],
  [['nora','adre','vaso','dopa','dobu'],'Tụt MAP khi thay bơm','Chuẩn bị bơm mới trước 30 phút, cho chạy song song rồi mới tắt bơm cũ. Nếu tụt: kiểm tra dây, khóa ba chạc, vị trí catheter.'],
  [['dobu','milr','dopa','adre'],'Nhịp nhanh, loạn nhịp','Giảm hoặc ngừng thuốc, làm ECG, bù kali và magie. Huyết động không ổn: sốc điện.'],
  [['fent','morp','remi'],'Thở chậm, ngừng thở','Ngừng opioid, bóp bóng, gọi hỗ trợ. Naloxon 0,1–0,2 mg tĩnh mạch mỗi 2–3 phút đến khi thở tốt. Theo dõi tái ức chế hô hấp.'],
@@ -259,7 +260,7 @@ const RESCUE = [
  [['snp'],'Nghi ngộ độc cyanid','Dấu sớm nhất: phải tăng liều dần mới giữ được huyết áp. Kèm toan chuyển hóa, lẫn lộn, thở nhanh. Ngừng nitroprussiat ngay, đổi thuốc hạ áp khác, gửi khí máu và lactat, hội chẩn điều trị giải độc cyanid. Nhớ rằng toan chuyển hóa có thể xuất hiện muộn hơn 1 giờ so với lúc cyanid đã lên mức độc.'],
  [['esmo','dilt'],'Nhịp chậm, block nhĩ thất','Ngừng thuốc. Atropin 1 mg tĩnh mạch, lặp lại mỗi 3–5 phút, tối đa 3 mg. Không lên thì tạo nhịp. Nghi quá liều thuốc chẹn canxi: hội chẩn độc chất.'],
  [['ntg'],'Đau đầu dữ dội','Hay gặp và thường giảm dần. Không chịu được thì giảm liều, dùng paracetamol. Đau đầu kèm tụt huyết áp: giảm liều ngay.'],
- [['insu','inDK'],'Hạ đường huyết < 4 mmol/L','Ngừng bơm. Glucose 30% 50 mL (15 g) tĩnh mạch. Đo lại mỗi 15 phút đến khi ≥ 5 mmol/L. Chạy lại bằng nửa tốc độ cũ khi đã an toàn. DKA: không ngừng insulin lâu, tăng glucose truyền.'],
+ [['insu','inDK'],'Hạ đường huyết dưới {4}','Ngừng bơm. Glucose 30% 50 mL (15 g) tĩnh mạch. Đo lại mỗi 15 phút đến khi đạt {5}. Chạy lại bằng nửa tốc độ cũ khi đã an toàn. DKA: không ngừng insulin lâu, tăng glucose truyền.'],
 ];
 const CHECKLIST = ['Đúng người bệnh, đúng thuốc, đúng đường truyền','Hàm lượng ống thuốc khớp với công thức pha','Hai người tính độc lập, ra cùng nồng độ và tốc độ','Nhãn bơm: thuốc, nồng độ, giờ pha, người pha','Đơn vị trên máy bơm là mL/h, đúng cỡ và hãng bơm tiêm','Đã đuổi khí, mở khóa, báo động tắc và hết thuốc đang bật','Có sẵn bơm dự phòng và thuốc xử trí biến cố'];
 

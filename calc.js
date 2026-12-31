@@ -6,12 +6,25 @@ const milrCap=p=>{if(p.rrt&&p.rrt!=='no')return .2;const c=p.crcl;if(!(c<=50))re
 /* giới hạn hợp lý của đầu vào: [nhãn, min, max, bắt buộc] */
 const LIM={age:['Tuổi',18,110,1],kg:['Cân nặng',30,250,1],cm:['Chiều cao',120,220,0],sbp:['HA tâm thu',30,280,1],dbp:['HA tâm trương',10,180,1],hr:['Nhịp tim',20,250,1],
  lac:['Lactat',0,30,0],k:['Kali',1.5,9,0],cre:['Creatinin',15,2500,0],glu:['Đường huyết',.5,80,0],goal:['MAP đích',50,90,1],rass:['RASS hiện tại',-5,4,0],rassT:['RASS đích',-5,1,0],cpot:['CPOT',0,8,0]};
+/* Đường huyết: mọi ngưỡng bên trong đều là mmol/L. Người dùng có thể nhập mg/dL
+   (đường mao mạch hay dùng ở Việt Nam); quy đổi chỉ xảy ra ở lớp nhập và lớp hiện. */
+const GMG=18;                                             // 1 mmol/L = 18 mg/dL, hệ số quy ước tại giường
+const gOut=(v,gu)=>gu==='mg'?Math.round(v*GMG):v;         // mmol/L sang đơn vị người dùng chọn
+const gUn=gu=>gu==='mg'?'mg/dL':'mmol/L';
+const gtxt=(v,gu)=>`${fmt(gOut(v,gu))} ${gUn(gu)}`;
+// {4} trong câu chữ nghĩa là 4 mmol/L, viết ra theo đơn vị người dùng đang chọn
+const gsub=(s,gu)=>String(s).replace(/\{([\d.,]+)\}/g,(_,v)=>gtxt(num(v),gu));
+
 function patient(s){
- const p={...s,err:{}};
+ const gu=s.gu==='mg'?'mg':'mmol';
+ if(gu==='mg'){const g=num(s.glu);if(!isNaN(g))s={...s,glu:String(Math.round(g/GMG*1000)/1000)}}
+ const p={...s,err:{},gu};
  for(const k in LIM){const [l,a,b,req]=LIM[k],v=num(s[k]);p[k]=v;
   if(String(s[k]??'').trim()===''){if(req)p.err[k]=`Chưa nhập ${l.toLowerCase().replace('ha ','HA ').replace('map','MAP')}`}
   else if(isNaN(v)||v<a||v>b)p.err[k]=k==='age'&&v<18?'Chỉ dùng cho người từ 18 tuổi':`${l} phải từ ${fmt(a)} đến ${fmt(b)}`;
   if(p.err[k])p[k]=NaN}
+ if(gu==='mg'&&p.err.glu&&/phải từ/.test(p.err.glu))
+  p.err.glu=`Đường huyết phải từ ${fmt(Math.round(LIM.glu[1]*GMG))} đến ${fmt(Math.round(LIM.glu[2]*GMG))} mg/dL`;
  if(p.dbp>=p.sbp)p.err.dbp='HA tâm trương phải thấp hơn tâm thu';
  p.map=p.err.sbp||p.err.dbp?NaN:Math.round((p.sbp+2*p.dbp)/3);
  p.bmi=p.kg/(p.cm/100)**2;
@@ -43,18 +56,19 @@ const nee=o=>(o.nora||0)+(o.adre||0)+(o.dopa||0)/100+2.5*(o.vaso||0);
 /* số bơm và số ống cho 24 giờ */
 const supply=(d,m,rate)=>{const n=Math.ceil(24/Math.min(d.life||24,m.vol/rate)-1e-9);return {n,amp:d.ins?1:Math.ceil(n*(m.ampN<1?1:m.ampN)-1e-9)}};
 /* chỉnh insulin theo đường huyết mới g, lần trước g0 (cách khoảng 1 giờ), tốc độ cur IU/h */
-function insAdjust(dk,g,g0,cur,kg){
+function insAdjust(dk,g,g0,cur,kg,gu){            // g, g0 luôn là mmol/L; gu chỉ đổi cách ghi ra
+ const G=v=>gtxt(v,gu);
  const half=Math.round(cur/2*10)/10,d=g0-g,s=cur<3?.5:cur<=6?1:1.5;
  if(g<4)return [0,`Ngừng bơm. Glucose 30% 50 mL tĩnh mạch, đo lại sau 15 phút.${dk?' Còn toan ceton: tăng glucose truyền rồi chạy lại sớm.':''}`];
  if(dk){const low=Math.round(.05*kg*10)/10;
-  if(g<13.9)return [Math.min(cur,low),'Dưới 13,9 mmol/L: thêm glucose 5–10% vào dịch truyền, giữ khoảng 0,05 IU/kg/h.'];
-  if(d>5)return [half,'Giảm nhanh hơn 5 mmol/L trong lần này: giảm nửa tốc độ, xem lại tri giác và dịch.'];
-  if(d<3)return [Math.round((cur+1)*10)/10,'Giảm chưa tới 3 mmol/L: kiểm tra dây và bơm trước, rồi tăng 1 IU/h.'];
+  if(g<13.9)return [Math.min(cur,low),`Dưới ${G(13.9)}: thêm glucose 5–10% vào dịch truyền, giữ khoảng 0,05 IU/kg/h.`];
+  if(d>5)return [half,`Giảm nhanh hơn ${G(5)} trong lần này: giảm nửa tốc độ, xem lại tri giác và dịch.`];
+  if(d<3)return [Math.round((cur+1)*10)/10,`Giảm chưa tới ${G(3)}: kiểm tra dây và bơm trước, rồi tăng 1 IU/h.`];
   return [cur,'Giảm đúng đích: giữ nguyên.']}
- if(g<5.6)return [0,'Ngừng bơm, đo lại sau 15–30 phút. Chạy lại nửa tốc độ khi trên 7,8 mmol/L.'];
+ if(g<5.6)return [0,`Ngừng bơm, đo lại sau 15–30 phút. Chạy lại nửa tốc độ khi trên ${G(7.8)}.`];
  if(g<7.8)return [half,'Dưới đích: giảm nửa tốc độ, đo lại sau 1 giờ.'];
- if(d>3)return [half,'Đang giảm nhanh hơn 3 mmol/L: giảm nửa tốc độ, đo lại sau 1 giờ.'];
- if(g<=10)return [cur,'Trong đích 7,8–10: giữ nguyên.'];
+ if(d>3)return [half,`Đang giảm nhanh hơn ${G(3)}: giảm nửa tốc độ, đo lại sau 1 giờ.`];
+ if(g<=10)return [cur,`Trong đích ${fmt(gOut(7.8,gu))}–${fmt(gOut(10,gu))} ${gUn(gu)}: giữ nguyên.`];
  if(d>=1.5)return [cur,'Còn cao nhưng đang giảm tốt: giữ nguyên.'];
  const add=g>14?2*s:s;return [cur+add,`Trên đích: tăng ${fmt(add)} IU/h, đo lại sau 1 giờ.`]}
 /* chống chỉ định/khóa tốc độ và cảnh báo cho từng thuốc */
@@ -109,9 +123,9 @@ function checks(d,p,dose,m,rate){
  if(p.ecmo&&ECMOD[(d.mk||id)])warn.push('Đang chạy ECMO: nhu cầu liều khác thường, xem mục Tình huống đặc biệt ở tab Cách pha.');
  if(d.ins){
   if(isNaN(p.glu))stop.push('Nhập đường huyết trước khi truyền insulin.');
-  else if(p.glu<4)stop.push(`Đường huyết ${fmt(p.glu)} mmol/L: xử trí hạ đường huyết, không truyền insulin.`);
-  else if(id==='insu'&&p.glu<5.6)stop.push(`Đường huyết ${fmt(p.glu)} mmol/L: ngừng insulin, đo lại sau 15–30 phút.`);
-  else if(id==='insu'&&p.glu<7.8)warn.push('Đường huyết dưới đích 7,8 mmol/L: giảm nửa tốc độ, không bắt đầu mới.');
+  else if(p.glu<4)stop.push(`Đường huyết ${gtxt(p.glu,p.gu)}: xử trí hạ đường huyết, không truyền insulin.`);
+  else if(id==='insu'&&p.glu<5.6)stop.push(`Đường huyết ${gtxt(p.glu,p.gu)}: ngừng insulin, đo lại sau 15–30 phút.`);
+  else if(id==='insu'&&p.glu<7.8)warn.push(`Đường huyết dưới đích ${gtxt(7.8,p.gu)}: giảm nửa tốc độ, không bắt đầu mới.`);
   if(id==='inDK'){
    if(isNaN(p.k))stop.push('Phải có kết quả kali trước khi truyền insulin.');
    else if(p.k<3.5)stop.push(`Kali ${fmt(p.k)} < 3,5: hoãn insulin, bù kali 10–20 mmol/h trước.`);
@@ -155,5 +169,5 @@ function suggest(p){
  if(p.htn==='tsg')r.mgso='Tiền sản giật: magie sulfat dự phòng co giật, chạy song song với thuốc hạ áp chứ không thay thế.';
  if(p.glu<4){}
  else if(p.dm!=='none'&&p.dm)r.inDK=p.dm==='hhs'?'HHS: insulin liều thấp sau khi bù dịch.':'DKA: insulin truyền liên tục sau khi bù dịch và biết kali.';
- else if(p.glu>=10)r.insu=`Đường huyết ${fmt(p.glu)} (≥ 10 mmol/L). Nên xác nhận bằng hai lần đo.`;
+ else if(p.glu>=10)r.insu=`Đường huyết ${gtxt(p.glu,p.gu)} (từ ${gtxt(10,p.gu)} trở lên). Nên xác nhận bằng hai lần đo.`;
  return r}

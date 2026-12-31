@@ -109,6 +109,56 @@ Tốc độ làm bơm cạn **dưới một giờ** thì cảnh báo kèm số p
 
 Nồng độ urapidil **trên 4 mg/mL** thì cảnh báo, theo giới hạn tương hợp của nhãn Đức.
 
+## Đơn vị đường huyết
+
+Ô Glucose có ô chọn đơn vị ngay bên cạnh: **mmol/L** hoặc **mg/dL** (đường mao mạch). Phần mềm nhớ lựa chọn
+trong `localStorage` khoá `btd-gu`, nên mở ca mới vẫn giữ đơn vị quen dùng của khoa.
+
+Nguyên tắc: **lõi tính toán chỉ biết mmol/L.** Mọi ngưỡng (4 · 5,6 · 7,8 · 10 · 13,9 mmol/L) và hàm
+`insAdjust` đều giữ nguyên con số. Quy đổi chỉ xảy ra ở hai lớp ngoài cùng:
+
+- **lớp nhập** — `patient()` chia cho 18 trước khi kiểm khoảng cho phép, nên gõ 250 mg/dL hay 13,9 mmol/L
+  cho ra cùng một `p.glu`;
+- **lớp hiện** — `gOut()`, `gUn()`, `gtxt()` trong `calc.js` đổi ngược lại khi viết ra màn hình.
+
+Hệ số là **18** (1 mmol/L = 18 mg/dL), đúng bằng hệ số dòng "quy đổi" vốn có, nên đổi qua đổi lại không
+sai số: 14 → 252 → 14.
+
+Những chỗ đã đổi theo đơn vị: ô nhập, dòng tính sẵn (luôn hiện đơn vị **còn lại**, để hai con số cùng
+nằm trên màn hình), câu gợi ý thuốc, câu khóa và cảnh báo trên thẻ thuốc, báo lỗi khoảng cho phép,
+ô "Chỉnh theo đường huyết mới" và lời dặn của nó, bảng nhật ký, chú giải khi rê chuột, nhãn trục biểu đồ,
+bản chép và khối thông số của bản in.
+
+Hai điều phải giữ khi sửa về sau:
+
+1. **Nhật ký luôn lưu mmol/L** (`l.g`), kèm `l.gu` ghi lại đơn vị lúc nhập. Nhờ vậy ca ghi bằng mg/dL vẫn
+   vẽ đúng khi sau này xem bằng mmol/L, và nhật ký cũ không bị đọc sai.
+2. **Đổi đơn vị phải đổi luôn con số trong ô nhập.** `morph()` cố tình không ghi đè ô đang được gõ, nên
+   trình xử lý phải tự đặt lại `#glu` và `#insN` bằng `queueMicrotask`. Thiếu bước này, màn hình hiện 14
+   trong khi dữ liệu là 252 — đúng loại sai số đơn vị gây chết người. `tests/ui.test.js` có phép kiểm chặn.
+
+## Tab An toàn
+
+Hai khối, dựng trong `render()`:
+
+- **Kiểm tra trước khi chạy bơm** — `CHECKLIST`, 7 mục cố định, không phụ thuộc thuốc. Tick vào thì
+  phần mềm ghi lại giờ tick (`S.done['k'+i]`), ca mới xoá hết.
+- **Xử trí nhanh khi có biến cố** — `RESCUE`, 15 mục, chỉ hiện mục nào gắn với thuốc đang có trong ca.
+  Thuốc bị khoá vẫn hiện mục xử trí, vì người dùng có thể đã trót chạy trước khi nhập số.
+
+Ba ràng buộc, `tests/audit.test.js` giữ:
+
+1. **Mọi thuốc phải có ít nhất một mục xử trí.** 22 thuốc, không sót.
+2. **Bốn thuốc co mạch (nora, adre, dopa, vaso) phải có mục thoát mạch.** Thoát mạch thuốc co mạch
+   gây hoại tử mô. Vasopressin có mục riêng vì không có thuốc giải trực tiếp: phentolamin chỉ giãn mạch
+   chứ không đối kháng thụ thể V1, chứng cứ chủ yếu từ báo cáo ca.
+3. **Ngưỡng đường huyết trong mục xử trí viết dạng `{4}`,** không ghi cứng đơn vị. `gsub()` trong
+   `calc.js` đổi sang đơn vị người dùng đang chọn lúc hiện ra, nên người quen đọc mg/dL thấy
+   "dưới 72 mg/dL" chứ không thấy con số mmol.
+
+Bản chép mang theo cả hai khối: danh mục kiểm tra kèm `[x]` và giờ tick, rồi phần xử trí biến cố.
+Bản in cũng có, vì mọi tab đều in.
+
 ## Mốc theo dõi và ngày
 
 Mốc dưới 24 giờ mà vượt qua nửa đêm thì ghi thêm hôm sau; mốc từ một ngày trở lên đã tự nói +1 ngày, +2 ngày nên không ghi thêm. Số ngày lấy từ lịch thật chứ không suy từ số giờ.
