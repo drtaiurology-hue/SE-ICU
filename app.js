@@ -196,7 +196,13 @@ function wireChart(){
 const dt=t=>{const d=new Date(t);return `${hm(d)} ${d.getDate()}/${d.getMonth()+1}`};
 
 function render(){
- const p=patient(S),sg=p.ok?suggest(p):{},ids=S.sel||Object.keys(sg);
+ const p=patient(S),sg=p.ok?suggest(p):{};
+ /* Thuốc đã chốt liều là thuốc ĐANG CHẠY trên người bệnh: không được biến mất chỉ vì thông số
+    đã về ngưỡng. Insulin hạ đường huyết xuống dưới 10 là thuốc đang làm đúng việc của nó, chứ
+    không phải hết chỉ định. Trước đây thẻ thuốc, ô chỉnh liều và cả nút ghi nhật ký cùng biến mất.
+    Khi người dùng tự chọn thuốc (S.sel) thì danh sách của họ là trên hết, kể cả để bỏ thuốc ra. */
+ const onDrug=i=>DRUGS.some(d=>d.id===i),running=Object.keys(S.dose).filter(onDrug);
+ const ids=S.sel||[...new Set([...Object.keys(sg),...running])];
  const rs=p.ok?DRUGS.filter(d=>ids.includes(d.id)).map(d=>rowOf(d,p)):[];last={rs,p};
  $('demo').hidden=!S.demo;$('new').textContent=undo?'Hoàn tác':'Bệnh nhân mới';
  const ward=S.mode==='ward';let FS=ward?FIELDS.filter(f=>WARD.has(f[0])):FIELDS;
@@ -259,7 +265,7 @@ function render(){
 /* tóm tắt mọi thông số đã nhập, chỉ hiện trên bản in: tờ giấy rời khỏi máy phải mang theo
    dữ liệu đã dùng để tính liều, nhất là cân nặng */
 /* Số bản phải khớp với ?v= trong index.html, nếu lệch là trang đang chạy mã cũ trong bộ nhớ đệm */
-const BUILD='2026-12-31.2';
+const BUILD='2026-12-31.3';
 (()=>{const s=[...document.scripts].find(x=>/app\.js/.test(x.src||'')),m=(s?.src||'').match(/[?&]v=([^&]+)/);
  const el=document.getElementById('build');if(el)el.textContent='Bản '+BUILD;
  if(m&&m[1]!==BUILD)console.warn('Trang đang chạy mã cũ trong bộ nhớ đệm: '+m[1]+' so với '+BUILD)})();

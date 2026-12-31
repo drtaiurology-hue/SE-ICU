@@ -165,6 +165,35 @@ Mốc dưới 24 giờ mà vượt qua nửa đêm thì ghi thêm hôm sau; mố
 
 `tests/audit.test.js` quét 1.344 cách pha và toàn bộ dữ liệu theo dõi: khớp thể tích, nồng độ, số ống, dung môi, mã xét nghiệm, thứ tự mốc, mục xử trí sự cố, và các xét nghiệm bắt buộc theo độc tính đã biết của từng thuốc.
 
+## Thuốc đang chạy và thuốc được gợi ý
+
+`render()` dựng danh sách thuốc như sau:
+
+```js
+const ids = S.sel || [...new Set([...Object.keys(sg), ...running])];
+```
+
+- `sg` — thuốc `suggest()` gợi ý theo thông số **hiện tại**.
+- `running` — thuốc đã có trong `S.dose`, tức đã chốt liều: **đang chạy trên người bệnh**.
+- `S.sel` — danh sách người dùng tự chọn. Khi có, danh sách này là trên hết, kể cả để bỏ thuốc ra.
+
+Vì sao phải hợp hai danh sách: gợi ý đọc thông số hiện tại, mà thuốc đang chạy chính là thứ làm
+thông số tốt lên. Noradrenalin kéo MAP từ 54 lên 93 thì `suggest()` thôi gợi ý nó; Actrapid hạ
+đường huyết từ 18 xuống 9,8 thì cũng vậy. Trước bản 2026-12-31.3, lúc đó **cả thẻ thuốc, ô "Chỉnh
+theo đường huyết mới" lẫn nút ghi nhật ký cùng biến mất**, và lần bấm "Áp dụng" đó không ghi được
+dòng nào — `addLog()` thoát sớm vì `rs` rỗng. Người bệnh vẫn đang truyền thuốc, phần mềm thì coi
+như không có bơm nào.
+
+Ba điều phải giữ, `tests/ui.test.js` kiểm cả ba:
+
+1. Thuốc đã chốt liều không biến mất khi thông số về ngưỡng.
+2. Bỏ thuốc bằng tay vẫn bỏ được, và bỏ rồi thì "Về gợi ý tự động" không làm nó sống lại
+   (vì bỏ thuốc có `delete S.dose[d]`).
+3. Thuốc mới có chỉ định vẫn tự hiện ở chế độ tự động.
+
+Nhật ký không có giới hạn số dòng: 60 dòng với 3 thuốc chiếm khoảng 19 KB trong `sessionStorage`
+và vẽ biểu đồ trong dưới một giây.
+
 ## Nhật ký và biểu đồ
 
 Hồ sơ ca bệnh và nhật ký nằm trong **sessionStorage**, đóng tab là mất, nên máy trạm dùng chung không giữ lại số liệu người bệnh. Chỉ thói quen pha thuốc của khoa nằm trong localStorage, và trong đó không có gì của người bệnh.
